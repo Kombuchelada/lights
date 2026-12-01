@@ -9,7 +9,7 @@ RUN dotnet restore server/Lumessa.sln
 RUN dotnet publish server/Lumessa.Api/Lumessa.Api.csproj \
     -c Release -o /app/publish /p:UseAppHost=false
 
-FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS runtime
+FROM mcr.microsoft.com/dotnet/aspnet:11.0 AS runtime
 WORKDIR /app
 COPY --from=build /app/publish ./
 # Bind IPv6 (`[::]`) so both the public Railway edge and the private
