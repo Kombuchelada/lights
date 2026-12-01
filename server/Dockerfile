@@ -2,7 +2,7 @@
 # Build context is the repo root (set RAILWAY_DOCKERFILE_PATH=server/Dockerfile
 # on the Railway service). Only server/ is needed; there are no npm deps here.
 
-FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
+FROM mcr.microsoft.com/dotnet/sdk:11.0 AS build
 WORKDIR /src
 COPY server/ ./server/
 RUN dotnet restore server/Lumessa.sln
