@@ -81,7 +81,7 @@ superset of `v1`. See [`docs/protocol.md`](docs/protocol.md).
 
 | Path | What it is |
 |---|---|
-| [`server/`](server) | ASP.NET Core (.NET 10) minimal API + SignalR hub. `Lumessa.Core` holds the domain (DTOs, limits, sessions, wavelength); `Lumessa.Api.Tests` holds the xUnit tests. |
+| [`server/`](server) | ASP.NET Core (.NET 10) minimal API + SignalR hub. `Lumessa.Core` holds the domain (DTOs, limits, sessions); `Lumessa.Api.Tests` holds the xUnit tests. |
 | [`apps/management/`](apps/management) | The controller: Angular 21, zoneless and signal-based, using token-based SCSS ([design system](docs/design-system.md)). |
 | [`apps/client/`](apps/client) | The client: vanilla TypeScript + Vite PWA with a canvas renderer. |
 | [`packages/protocol/`](packages/protocol) | Shared TypeScript protocol types and limits, mirroring the C# DTOs. The apps consume it through a path alias, so it needs no build step. |

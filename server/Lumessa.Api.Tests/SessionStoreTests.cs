@@ -40,7 +40,7 @@ public class SessionStoreTests
     }
 
     [Fact]
-    public void ExpiredSessions_AreNotReturnedAndCanBePurged()
+    public void ExpiredSessions_AreNotReturned()
     {
         var t0 = new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero);
         var clock = new TestClock(t0);
@@ -50,19 +50,6 @@ public class SessionStoreTests
         Assert.NotNull(store.Get(session.Id));
 
         clock.UtcNow = t0.AddHours(2);
-
-        Assert.Null(store.Get(session.Id));
-        Assert.Null(store.GetByCode(session.Code));
-        Assert.Equal(1, store.PurgeExpired());
-    }
-
-    [Fact]
-    public void Remove_DropsSessionAndCode()
-    {
-        var store = new InMemorySessionStore();
-        var session = store.Create(TimeSpan.FromHours(1));
-
-        store.Remove(session.Id);
 
         Assert.Null(store.Get(session.Id));
         Assert.Null(store.GetByCode(session.Code));

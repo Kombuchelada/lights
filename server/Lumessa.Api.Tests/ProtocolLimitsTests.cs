@@ -70,6 +70,7 @@ public class ProtocolLimitsTests
         Assert.Null(s.Aperture);
         Assert.Null(s.EyeDistance);
         Assert.Null(s.Background);
+        Assert.Null(s.Sweep);
     }
 
     [Fact]
@@ -106,12 +107,6 @@ public class ProtocolLimitsTests
         Assert.Equal(255, s.Background!.Color.R);
         Assert.Equal(0, s.Background.Color.G);
         Assert.Equal(ProtocolLimits.AbHzMax, s.Background.Hz);
-    }
-
-    [Fact]
-    public void Sanitize_AbsentSweep_StaysNull()
-    {
-        Assert.Null(ProtocolLimits.Sanitize(new LightState()).Sweep);
     }
 
     [Fact]

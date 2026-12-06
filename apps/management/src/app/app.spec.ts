@@ -23,11 +23,6 @@ describe('App', () => {
     }).compileComponents();
   });
 
-  it('should create the app', () => {
-    const fixture = TestBed.createComponent(App);
-    expect(fixture.componentInstance).toBeTruthy();
-  });
-
   it('reaches the session CTA directly in local dev (Auth0 bypassed on localhost)', async () => {
     // On localhost (incl. the jsdom test host) `isAuthConfigured` is false, so the
     // controller is not gated behind login — the primary CTA is "Start session".
@@ -48,21 +43,6 @@ describe('App', () => {
     await fixture.whenStable();
     fixture.detectChanges();
     expect(shell.classList.contains('compact')).toBe(true);
-  });
-
-  it('moves locked channels together when one is dragged', () => {
-    const fixture = TestBed.createComponent(App);
-    const app = fixture.componentInstance as unknown as {
-      setLock(l: string): void;
-      onChannel(c: string, v: string): void;
-      control: { state(): { color: { r: number; g: number; b: number } } };
-    };
-    app.setLock('rg');
-    app.onChannel('r', '128');
-    const color = app.control.state().color;
-    expect(color.r).toBe(128);
-    expect(color.g).toBe(128);
-    expect(color.b).toBe(0); // blue is unlocked and unchanged
   });
 
   it('gives a radiogroup a single tab stop and moves selection with arrow keys', async () => {
@@ -135,7 +115,7 @@ describe('App', () => {
     expect(app.isCellOn('left', 6)).toBe(true); // mirrored to the left eye
   });
 
-  it('fine-steps a channel by ±1, honoring the channel lock', () => {
+  it('moves locked channels together, including on a ±1 fine-step', () => {
     const fixture = TestBed.createComponent(App);
     const app = fixture.componentInstance as unknown as {
       setPreset(rgb: { r: number; g: number; b: number }): void;
@@ -175,6 +155,35 @@ describe('App', () => {
 
     app.recallSlot(1); // empty slot is a no-op
     expect(app.control.state().color).toEqual({ r: 10, g: 20, b: 30 });
+
+    for (const r of [1, 2, 3]) {
+      app.setPreset({ r, g: 0, b: 0 });
+      app.saveColor(); // → slots 1, 2, 3
+    }
+    app.setPreset({ r: 4, g: 0, b: 0 });
+    app.saveColor(); // fifth save wraps and overwrites slot 0
+    expect(app.memory().map((c) => c?.r)).toEqual([4, 1, 2, 3]);
+  });
+
+  it('converts a picked wavelength to Bruton/Noah RGB, with falloff at the visible edges', () => {
+    const fixture = TestBed.createComponent(App);
+    const app = fixture.componentInstance as unknown as {
+      onWavelength(v: string): void;
+      control: { state(): { source: string; color: { r: number; g: number; b: number } } };
+    };
+    // Expected values hand-derived from the published algorithm (gamma 0.8).
+    const cases: [string, { r: number; g: number; b: number }][] = [
+      ['380', { r: 97, g: 0, b: 97 }], // violet edge: 0.3 intensity falloff
+      ['460', { r: 0, g: 123, b: 255 }], // blue
+      ['520', { r: 54, g: 255, b: 0 }], // green
+      ['700', { r: 168, g: 0, b: 0 }], // red, before the far-red falloff
+      ['780', { r: 2, g: 0, b: 0 }], // red edge: 0.3 intensity falloff
+    ];
+    for (const [nm, rgb] of cases) {
+      app.onWavelength(nm);
+      expect(app.control.state().source).toBe('wavelength');
+      expect(app.control.state().color, `${nm} nm`).toEqual(rgb);
+    }
   });
 
   it('drives the KITT sweep and stops it without losing axis/range', () => {

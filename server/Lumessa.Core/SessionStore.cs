@@ -7,8 +7,6 @@ public interface ISessionStore
     Session Create(TimeSpan ttl, string? ownerSub = null);
     Session? Get(string id);
     Session? GetByCode(string code);
-    void Remove(string id);
-    int PurgeExpired();
 }
 
 /// <summary>
@@ -58,25 +56,6 @@ public sealed class InMemorySessionStore : ISessionStore
         var normalized = SessionCode.Normalize(code);
         if (normalized.Length == 0) return null;
         return _codeToId.TryGetValue(normalized, out var id) ? Get(id) : null;
-    }
-
-    public void Remove(string id)
-    {
-        if (_byId.TryRemove(id, out var session)) _codeToId.TryRemove(session.Code, out _);
-    }
-
-    public int PurgeExpired()
-    {
-        var removed = 0;
-        foreach (var entry in _byId)
-        {
-            if (IsExpired(entry.Value))
-            {
-                Remove(entry.Key);
-                removed++;
-            }
-        }
-        return removed;
     }
 
     private bool IsExpired(Session session) => _clock.GetUtcNow() >= session.ExpiresAt;

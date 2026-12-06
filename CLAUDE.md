@@ -6,7 +6,7 @@ Eventual SaaS (Auth0, Stripe, profiles, folders) — deferred; Phase 1 is the
 working light-control prototype.
 
 ## Layout
-- `server/` — ASP.NET Core (net10.0) minimal API + **SignalR** `ControlHub`; `Lumessa.Core` (DTOs, sessions, wavelength), `Lumessa.Api.Tests` (xUnit).
+- `server/` — ASP.NET Core (net10.0) minimal API + **SignalR** `ControlHub`; `Lumessa.Core` (DTOs, limits, sessions), `Lumessa.Api.Tests` (xUnit).
 - `apps/management/` — Angular 21 **zoneless, signals** controller.
 - `apps/client/` — vanilla TS + Vite **PWA**, pure-black canvas renderer.
 - `packages/protocol/` — shared TS types/limits; **mirrors the C# DTOs**.
@@ -31,6 +31,9 @@ Controller "Start session" → 6-char code → client joins by code or `?code=`.
 - Geometry is **normalized 0..1**; brightness is the circle's **alpha**; flicker
   is rendered client-side from `flickerHz` (gated by a consent prompt).
 - Server is authoritative: all state runs through `ProtocolLimits.Sanitize`.
+- **Test the copy that runs.** nm→RGB lives only in the TS `wavelengthToRgb`
+  (controller); a C# twin once held all the tests while production never called it.
+  For logic mirrored across C#/TS, put the test on the side production executes.
 - **iOS PWA limits:** the manifest `display:fullscreen` is **Android-only** (iOS
   ignores it); the Fullscreen API is unsupported on iPhone for non-video, so
   tap-to-fullscreen no-ops there and the **status bar can't be hidden** in a
