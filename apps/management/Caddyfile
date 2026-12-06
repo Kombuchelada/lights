@@ -8,6 +8,13 @@
 :{$PORT} {
 	encode gzip zstd
 
+	# The apex is a custom domain on this service purely so it gets a Railway TLS
+	# cert (Namecheap's URL-redirect record is HTTP-only); send it to the
+	# controller's canonical host. `redir` runs before the `handle` blocks in
+	# Caddy's directive order.
+	@apex host lumessa.xyz
+	redir @apex https://app.lumessa.xyz{uri} permanent
+
 	# API + SignalR hub → the private server service. reverse_proxy handles the
 	# WebSocket Upgrade automatically. SERVER_ORIGIN is injected by Railway, e.g.
 	# http://lights-server.railway.internal:8080

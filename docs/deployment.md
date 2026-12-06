@@ -59,7 +59,8 @@ push to `main` and on every PR it runs:
 
 Live domain: **`lumessa.xyz`** (Namecheap BasicDNS — nameservers
 `dns1/dns2.registrar-servers.com`). Both public front-ends use **subdomains**
-(CNAME — no apex CNAME headache); the apex 301-redirects to the controller.
+(CNAME); the apex is a third custom domain on **lights-management** (via a
+Namecheap **ALIAS** record) whose Caddy 301-redirects it to `app.lumessa.xyz`.
 
 For each public service: Railway → service → Settings → Networking → **Custom
 Domain** → enter `app.lumessa.xyz` (resp. `join.lumessa.xyz`). Railway shows a
@@ -72,11 +73,16 @@ Domain** → enter `app.lumessa.xyz` (resp. `join.lumessa.xyz`). Railway shows a
 | `join` | CNAME | *(target Railway shows for lights-client)* | client PWA |
 | `_railway-verify.app` | TXT | `railway-verify=…` *(Railway shows it)* | domain verification |
 | `_railway-verify.join` | TXT | `railway-verify=…` *(Railway shows it)* | domain verification |
-| `@` | URL Redirect (301, unmasked) | `https://app.lumessa.xyz` | apex → controller |
+| `@` | ALIAS | *(CNAME target Railway shows for `lumessa.xyz` on lights-management)* | apex → Caddy 301 → controller |
+| `_railway-verify` | TXT | `railway-verify=…` *(Railway shows it)* | apex domain verification |
 
 **Delete Namecheap's default parking records first** (`www` CNAME →
-`parkingpage.namecheap.com` and the apex URL-redirect), or they conflict with the
-apex redirect above. Railway provisions + auto-renews TLS once DNS resolves.
+`parkingpage.namecheap.com` and any apex `A`/URL-redirect record), or they
+conflict with the apex ALIAS. Don't use Namecheap's URL-redirect record for the
+apex: its redirect server only speaks HTTP, so `https://lumessa.xyz` times out.
+The apex redirect lives in `apps/management/Caddyfile` (`@apex` host matcher).
+Keep the apex MX/SPF records (Namecheap email forwarding); ALIAS coexists with
+them. `www` is unset — Railway's plan caps custom domains at two per service. Railway provisions + auto-renews TLS once DNS resolves.
 After `join.lumessa.xyz` is live, set the server's
 `Client__BaseUrl=https://join.lumessa.xyz` so QR codes point at the real domain.
 
