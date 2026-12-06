@@ -1,36 +1,13 @@
 import { TestBed } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
-import { AuthService } from '@auth0/auth0-angular';
-import { of } from 'rxjs';
 import { App } from './app';
-
-// Minimal AuthService stub: the controller is treated as unauthenticated and the
-// token factory is never exercised in these unit tests. (Auth UI is gated on
-// `isAuthConfigured`, which is false in local dev — incl. the jsdom test host
-// `localhost` — so the controller is reachable without a tenant login.)
-const authStub: Partial<AuthService> = {
-  isLoading$: of(false),
-  isAuthenticated$: of(false),
-  user$: of(null),
-  getAccessTokenSilently: (() => of('')) as unknown as AuthService['getAccessTokenSilently'],
-};
 
 describe('App', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [App],
-      providers: [provideHttpClient(), { provide: AuthService, useValue: authStub }],
+      providers: [provideHttpClient()],
     }).compileComponents();
-  });
-
-  it('reaches the session CTA directly in local dev (Auth0 bypassed on localhost)', async () => {
-    // On localhost (incl. the jsdom test host) `isAuthConfigured` is false, so the
-    // controller is not gated behind login — the primary CTA is "Start session".
-    const fixture = TestBed.createComponent(App);
-    await fixture.whenStable();
-    const text = (fixture.nativeElement as HTMLElement).textContent ?? '';
-    expect(text).toContain('Start session');
-    expect(text).not.toContain('Log in');
   });
 
   it('reflects the compact toggle onto the shell class', async () => {

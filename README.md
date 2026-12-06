@@ -62,7 +62,7 @@ client in realtime, and the controller confirms when it has rendered.
 
 ```
  Controller (Angular)                         Client (Vite PWA)
-  ─ authenticates (Auth0)                      ─ joins anonymously by code
+  ─ starts a session (no account)              ─ joins by code
   ─ POST /api/sessions → code + QR             ─ renders state on a canvas
           │                                              ▲
           │ SendState(LightState)        ReceiveState    │
@@ -103,8 +103,8 @@ cd apps/client && npm install && npm run dev
 ```
 
 Both front-ends proxy `/api` and `/hubs` to the server. In the controller, click
-**Start session**, then open the client and enter the code. Authentication turns
-itself off when Auth0 isn't configured, so local development needs no account.
+**Start session**, then open the client and enter the code. No account or login
+is needed.
 
 To test on a real phone (camera scanning, fullscreen, wake lock, and PWA install
 all need HTTPS), see [`docs/testing.md`](docs/testing.md).
@@ -132,7 +132,6 @@ service. Pushes to `main` deploy automatically. See
 |---|---|
 | Controller | <https://app.lumessa.xyz> |
 | Client | <https://join.lumessa.xyz> |
-| Auth | Auth0 at `login.lumessa.xyz` ([details](docs/auth0.md)) |
 
 ## Documentation
 
@@ -144,7 +143,6 @@ service. Pushes to `main` deploy automatically. See
 | [Testing](docs/testing.md) | HTTPS/LAN setup for real devices and the manual test scripts |
 | [Accessibility](docs/accessibility.md) | The audit findings and the a11y checklist |
 | [Design system](docs/design-system.md) | Controller tokens and how stylelint enforces them |
-| [Authentication](docs/auth0.md) | The Auth0 setup and the controller/client trust split |
 | [Glossary](CONTEXT.md) | Domain vocabulary |
 
 ## Security

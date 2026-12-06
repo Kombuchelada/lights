@@ -4,7 +4,7 @@ namespace Lumessa.Core;
 
 public interface ISessionStore
 {
-    Session Create(TimeSpan ttl, string? ownerSub = null);
+    Session Create(TimeSpan ttl);
     Session? Get(string id);
     Session? GetByCode(string code);
 }
@@ -21,7 +21,7 @@ public sealed class InMemorySessionStore : ISessionStore
 
     public InMemorySessionStore(TimeProvider? clock = null) => _clock = clock ?? TimeProvider.System;
 
-    public Session Create(TimeSpan ttl, string? ownerSub = null)
+    public Session Create(TimeSpan ttl)
     {
         var now = _clock.GetUtcNow();
         for (var attempt = 0; attempt < 10; attempt++)
@@ -35,7 +35,6 @@ public sealed class InMemorySessionStore : ISessionStore
                 Code = code,
                 CreatedAt = now,
                 ExpiresAt = now + ttl,
-                OwnerSub = ownerSub,
             };
 
             if (_codeToId.TryAdd(code, session.Id))

@@ -163,27 +163,6 @@ h1 {
   }
 }
 
-/* Auth (login/logout) chip in the top bar */
-.auth {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-2);
-}
-
-.auth .who {
-  color: var(--muted);
-  font-size: var(--text-sm);
-  max-width: 16ch;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.auth .seg-btn {
-  border: 1px solid var(--border);
-  border-radius: var(--radius-pill);
-}
-
 /* Segmented control (theme toggle, channel lock) */
 .seg {
   display: inline-flex;

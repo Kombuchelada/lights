@@ -22,6 +22,6 @@ In scope:
   the client's consent, or getting past the server-side limits in
   `ProtocolLimits`.
 
-Out of scope: Auth0, Railway, and other third-party infrastructure (report those
+Out of scope: Railway, and other third-party infrastructure (report those
 to the vendor); denial-of-service by volume; and findings that need a
 compromised device.

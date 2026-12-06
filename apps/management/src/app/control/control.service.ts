@@ -1,6 +1,5 @@
 import { Injectable, inject, signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { AuthService } from '@auth0/auth0-angular';
 import { firstValueFrom } from 'rxjs';
 import {
   HubConnection,
@@ -18,7 +17,6 @@ import {
   type LightState,
   type StateRendered,
 } from '@lumessa/protocol';
-import { isAuthConfigured } from '../auth.config';
 
 export type ConnStatus = 'idle' | 'connecting' | 'connected' | 'reconnecting' | 'disconnected';
 
@@ -35,7 +33,6 @@ export class ControlService {
   private readonly minIntervalMs = 50;
 
   private readonly http = inject(HttpClient);
-  private readonly auth = inject(AuthService);
 
   private conn?: HubConnection;
   private lastSent = 0;
@@ -55,8 +52,6 @@ export class ControlService {
   async startSession(): Promise<void> {
     this.status.set('connecting');
     try {
-      // Via HttpClient so the Auth0 interceptor attaches the access token; the
-      // server requires an authenticated clinician to create a session.
       const session = await firstValueFrom(
         this.http.post<CreateSessionResponse>(`${this.apiBase}/api/sessions`, {}),
       );
@@ -77,22 +72,7 @@ export class ControlService {
 
   private async connect(code: string): Promise<void> {
     const conn = new HubConnectionBuilder()
-      .withUrl(
-        `${this.apiBase}${CONTROL_HUB_PATH}`,
-        // The controller authenticates to the hub; the token rides in the query
-        // string on the WebSocket handshake (the server reads it for /hubs/*).
-        // Only request a token when auth is actually configured — otherwise
-        // (demo / local dev, server skips JWT validation) calling Auth0's
-        // getAccessTokenSilently with no logged-in user throws "Missing Refresh
-        // Token" and the hub negotiation fails. Mirrors the interceptor's
-        // isAuthConfigured-gated allowedList.
-        isAuthConfigured
-          ? {
-              accessTokenFactory: async () =>
-                (await firstValueFrom(this.auth.getAccessTokenSilently())) ?? '',
-            }
-          : {},
-      )
+      .withUrl(`${this.apiBase}${CONTROL_HUB_PATH}`)
       .withAutomaticReconnect()
       .configureLogging(LogLevel.Warning)
       .build();

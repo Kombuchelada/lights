@@ -1,7 +1,7 @@
 # Lumessa — Architecture
 
 > Living design doc for the Lumessa light-control system. The realtime control
-> surface (Phases 1–3) and clinician auth are live in production; persistence,
+> surface (Phases 1–3) is live in production; accounts/auth, persistence,
 > billing, and scale-out are designed-for but deferred. Read it with
 > [`protocol.md`](protocol.md) (the wire contract) and [`roadmap.md`](roadmap.md)
 > (what's built vs. deferred).
@@ -38,7 +38,7 @@ for accounts, billing, and saved protocols.
           ▼                                             ▼
         ┌───────────────────────────────────────────────────┐
         │     ASP.NET Core  —  /hubs/control + minimal API    │
-        │  in-memory session store (TTL)  ·  Auth0 JWT bearer │
+        │  in-memory session store (TTL)                      │
         └───────────────────────────────────────────────────┘
 ```
 
@@ -122,16 +122,10 @@ This is **not** a medical device and makes no clinical claims.
 > The canonical, living roadmap is [`roadmap.md`](roadmap.md); the summary below
 > captures the seams this architecture deliberately leaves open.
 
-- **Auth (Auth0) — ✅ done:** JWT bearer validation on the API (`Auth0__Domain` /
-  `Auth0__Audience`); the controller authenticates via the Angular Auth0 SPA SDK,
-  with the access token attached to `/api/*` (HTTP interceptor) and to the hub
-  (SignalR `accessTokenFactory`, read from the `access_token` query string for
-  `/hubs/*`). `POST /api/sessions` and the hub's **controller** role require auth;
-  the **client** role stays anonymous. Sessions are account-scoped to the
-  controller's `sub`. CORS is an env-driven allowlist (`Cors__AllowedOrigins`).
-  Login is served on the Auth0 **custom domain `login.lumessa.xyz`**; the server's
-  `ValidIssuers` accepts both that and the default-tenant issuer (shared signing
-  keys). Deferred: RBAC/roles, Microsoft social, persistent per-account room codes.
+- **Accounts / auth:** none today — anyone can start a session and possession of
+  the 6-char code is the only gate (see [ADR 0003](adr/0003-remove-auth0.md)).
+  A different approach will replace the removed Auth0 integration when accounts
+  are needed. CORS is an env-driven allowlist (`Cors__AllowedOrigins`).
 - **Persistence / profiles / folders:** swap the in-memory session store for
   EF Core (Postgres/SQL Server). Saved "protocols" reuse the `LightState` DTO;
   folders are owned entities.

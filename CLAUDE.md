@@ -2,7 +2,7 @@
 
 Realtime light-control for a phone-in-a-headset stimulus. A clinician
 **controller** drives a colored light on a headset **client** screen in realtime.
-Eventual SaaS (Auth0, Stripe, profiles, folders) — deferred; Phase 1 is the
+Eventual SaaS (accounts, Stripe, profiles, folders) — deferred; Phase 1 is the
 working light-control prototype.
 
 ## Layout
@@ -99,22 +99,11 @@ Controller "Start session" → 6-char code → client joins by code or `?code=`.
   optional `sweep` field, still `v = 2`; client animates position sinusoidally via
   rAF, honors `prefers-reduced-motion`, works mono + stereo). Verified: server
   27/27, management 10/10, all builds clean. ✅ User-tested on a real device (incl. the sweep).
-- ✅ **Auth0 (live in production):** clinician-only auth through the Auth0 **custom
-  domain `login.lumessa.xyz`** (tenant `dev-en23jhoni7eu3ibw`, US; SPA app "Lumessa";
-  API audience `https://api.lumessa.xyz`; **Google + email/password** login, Microsoft
-  deferred). Server validates Auth0 JWTs; `POST /api/sessions` + the hub **controller**
-  role require auth (the **client** role stays anonymous code-join); sessions are
-  account-scoped by `sub`; CORS is an env allowlist (`Cors__AllowedOrigins`). SPA uses
-  `@auth0/auth0-angular` (`domain = login.lumessa.xyz`; interceptor on `/api/*`, hub
-  `accessTokenFactory` → query-string token) + login/logout UI gating "Start session".
-  **Dual issuer:** the server's `ValidIssuers` accepts both the custom-domain and
-  default-tenant issuers (they share signing keys), configurable via
-  `Auth0__AdditionalIssuers` — so token validation isn't coupled to a single
-  `Auth0__Domain`. Auth UI/enforcement self-suppresses when unconfigured
-  (`auth.config.ts` `isAuthConfigured`), so local dev runs unauthenticated. See
-  `docs/auth0.md`. Verified: server 27/27, management 10/10, builds clean.
+- **No accounts/auth (Auth0 removed):** anyone can start a session; the 6-char code
+  is the only gate. Auth0 was built then removed for a different future approach
+  — see `docs/adr/0003-remove-auth0.md`; don't reintroduce it.
 - **Deferred:** the rest of the SaaS roadmap (persistence/profiles, Stripe,
-  scale-out; Auth0 RBAC + Microsoft social follow-ups). Full list in `docs/roadmap.md`.
+  scale-out, accounts). Full list in `docs/roadmap.md`.
 
 ## Deployed (live on Railway)
 - ✅ **Live in production** on Railway (runbook: `docs/deployment.md`; decision: `docs/adr/0001-hosting-on-railway.md`). US "color" spelling throughout.

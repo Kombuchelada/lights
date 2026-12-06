@@ -52,11 +52,10 @@ item below.
   access* (`InMemorySessionStore`); there is no background GC, so an idle expired
   session lingers in memory until something next looks it up. Scale-out / a
   durable store is the persistence + scale work below.
-- ~~**No authentication; dev CORS is wide-open.**~~ ✅ **Resolved** — Auth0 now
-  gates the clinician (controller): JWT bearer on `POST /api/sessions` and the
-  hub's controller role, sessions account-scoped to the controller's `sub`, and
-  CORS narrowed to an env-driven allowlist. The headset client stays anonymous
-  code-join by design. See [`auth0.md`](auth0.md).
+- **No accounts or authentication.** Anyone who can reach the controller can
+  start a session, and the session code is the only gate on both roles. Auth0 was
+  removed ([ADR 0003](adr/0003-remove-auth0.md)); a different approach comes
+  later. CORS is an env-driven allowlist (`Cors__AllowedOrigins`).
 
 ---
 
@@ -125,12 +124,8 @@ sweep) — logged in [`testing.md`](testing.md).
 Designed-for but not built. Phase 1 keeps the seams clean so these slot in
 without reworking the realtime core.
 
-- ✅ **Auth (Auth0).** JWT bearer on the API + a hub access token; Angular Auth0
-  SPA SDK; session-create + controller hub role require auth; account-scoped
-  sessions by `sub`; login on the **custom domain `login.lumessa.xyz`** (server
-  accepts both custom-domain + default-tenant issuers). Closed the "no auth / open
-  CORS" limitation. Remaining follow-ups (deferred): RBAC/roles, Microsoft social,
-  and persistent per-account room codes. **See [`auth0.md`](auth0.md).**
+- 💤 **Accounts / auth.** Auth0 was built, then removed
+  ([ADR 0003](adr/0003-remove-auth0.md)); a different approach is planned.
 - 💤 **Persistence / profiles / folders.** Swap `InMemorySessionStore` for EF
   Core (Postgres/SQL Server); saved "protocols" reuse the `LightState` DTO;
   folders as owned entities. Removes the volatile single-instance limitation.
