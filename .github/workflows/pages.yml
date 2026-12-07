@@ -2,7 +2,8 @@ name: Pages
 
 # Builds the static site (site/ -> _site/ via scripts/build-site.mjs) and deploys it to
 # GitHub Pages at https://kombuchelada.github.io/lights/. Needs the repo's Pages source
-# set to "GitHub Actions". Validate locally with scripts/check-site.sh.
+# set to "GitHub Actions". The build step is scripts/check-site.sh, which builds _site/
+# and fails the deploy on invalid HTML, bad JSON-LD, or a broken internal link.
 on:
   push:
     branches: [main]
@@ -10,6 +11,8 @@ on:
       - 'site/**'
       - 'docs/images/**'
       - 'scripts/build-site.mjs'
+      - 'scripts/check-site.mjs'
+      - 'scripts/check-site.sh'
       - '.github/workflows/pages.yml'
   workflow_dispatch:
 
@@ -31,7 +34,8 @@ jobs:
         with:
           node-version: '24'
       - uses: actions/configure-pages@v6
-      - run: node scripts/build-site.mjs
+      - name: Build and check the site
+        run: scripts/check-site.sh
       - uses: actions/upload-pages-artifact@v5
         with:
           path: _site

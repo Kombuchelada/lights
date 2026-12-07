@@ -21,10 +21,23 @@ if [[ -z "$browser" ]]; then
 fi
 [[ -n "$browser" ]] || { echo "no Chromium found; set CHROMIUM=/path/to/chrome" >&2; exit 1; }
 
-"$browser" --headless --disable-gpu --hide-scrollbars --force-device-scale-factor=1 \
-  --window-size="$width,$height" --screenshot="$out" "file://$src" 2>/dev/null
+# Render into a fresh temp dir and move into place only once the check passes, so a
+# failed render can neither leave a stale PNG that passes nor clobber the committed one.
+work="$(mktemp -d)"
+trap 'rm -rf "$work"' EXIT
+png="$work/render.png"
+
+# Chromium is chatty on stderr even when it works: keep its log, show it only on failure.
+if ! "$browser" --headless --disable-gpu --hide-scrollbars --force-device-scale-factor=1 \
+  --window-size="$width,$height" --screenshot="$png" "file://$src" 2>"$work/chromium.log" \
+  || [[ ! -s "$png" ]]; then
+  echo "Chromium did not render $src:" >&2
+  cat "$work/chromium.log" >&2
+  exit 1
+fi
 
 # Fail if the PNG isn't exactly the size the og:image tags declare.
-size="$(python3 -c 'import struct,sys; d=open(sys.argv[1],"rb").read(24); print("%dx%d" % struct.unpack(">II", d[16:24]))' "$out")"
+size="$(python3 -c 'import struct,sys; d=open(sys.argv[1],"rb").read(24); print("%dx%d" % struct.unpack(">II", d[16:24]))' "$png")"
 [[ "$size" == "${width}x${height}" ]] || { echo "rendered $size, want ${width}x${height}" >&2; exit 1; }
+mv "$png" "$out"
 echo "wrote $out ($size)"

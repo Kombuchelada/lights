@@ -11,8 +11,9 @@
 //   at arbitrary depths by GitHub Pages, so it gets the absolute base path instead.
 // - Copies the shared media from docs/images/ into _site/media/, only the files that
 //   exist, so the build works before the demo recording lands.
-import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
-import { dirname, join, relative, resolve, sep } from 'node:path';
+// - Wipes outDir first, so it refuses an outDir that is site/, inside it, or holds it.
+import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, realpathSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { dirname, isAbsolute, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const repo = resolve(dirname(fileURLToPath(import.meta.url)), '..');
@@ -39,6 +40,27 @@ function rootFor(rel) {
   if (rel === '404.html') return BASE_PATH;
   const depth = rel.split(sep).length - 1;
   return depth === 0 ? './' : '../'.repeat(depth);
+}
+
+/** True when `path` is `dir` or anywhere inside it. */
+function within(path, dir) {
+  const rel = relative(dir, path);
+  return rel === '' || (rel !== '..' && !rel.startsWith(`..${sep}`) && !isAbsolute(rel));
+}
+
+// The output dir is wiped before every build, so refuse any dir whose wipe would take
+// the sources with it: site/ itself, a dir inside it, or one that holds it (the repo
+// root, a parent of the checkout, /). Symlinks are resolved first, through the nearest
+// existing ancestor when the dir doesn't exist yet.
+function realish(path) {
+  if (existsSync(path)) return realpathSync(path);
+  const parent = dirname(path);
+  return parent === path ? path : join(realish(parent), relative(parent, path));
+}
+const realOut = realish(out);
+if (within(src, realOut) || within(realOut, src)) {
+  console.error(`build-site: refusing to use ${out} as the output dir: wiping it would delete site/.`);
+  process.exit(2);
 }
 
 rmSync(out, { recursive: true, force: true });
