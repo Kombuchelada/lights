@@ -60,7 +60,9 @@ workflow run on that commit has finished:
 
 Railway reads each workflow run's conclusion, not individual jobs, and ignores
 checks from other GitHub apps. Only workflows that run on the pushed commit
-count: `release.yml` runs on `v*` tags, so it never holds up a deploy. A newer
+count. `release.yml` runs only when a `v*` tag is pushed, and its run counts
+against the tagged commit, so tag a commit after it has deployed
+([releasing.md](releasing.md)) and the release never holds up a deploy. A newer
 push to `main` cancels the older commit's CI run (`concurrency` in `ci.yml`), so
 the older commit is skipped and the newer one deploys once its CI is green.
 
