@@ -17,7 +17,7 @@ dots per eye, and a way for the clinician to place them quickly mid-session.
   `shape.x`/`shape.y` offset both pane centers.
 - **A fixed clock grid per eye.** Each eye has 13 cells: the center plus the 12
   clock hours on a ring (12 at the top, 3 to the right). `left.positions` and
-  `right.positions` are 13-bit masks (bit 0 = center, bit *n* = *n* o'clock), so
+  `right.positions` are 13-bit masks (bit 0 = center, bit _n_ = _n_ o'clock), so
   any combination of dots fits in one integer. `shape.radius` sizes the ring,
   `aperture` sizes the dots, and `rotationDeg` turns each eye's pattern.
 - **One grid geometry, shared.** `eyeGridOffset` in `@lumessa/protocol` places

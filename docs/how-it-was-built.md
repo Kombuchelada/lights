@@ -85,8 +85,8 @@ skills for implementing a spec, test-first development and code review:
 
 ## Example 1: tests that covered code production never ran
 
-*[PR #22](https://github.com/Kombuchelada/lights/pull/22), commit
-[`1f37a2c`](https://github.com/Kombuchelada/lights/commit/1f37a2c).*
+_[PR #22](https://github.com/Kombuchelada/lights/pull/22), commit
+[`1f37a2c`](https://github.com/Kombuchelada/lights/commit/1f37a2c)._
 
 The first prototype commit
 ([`7f9e0cf`](https://github.com/Kombuchelada/lights/commit/7f9e0cf)) included a
@@ -123,8 +123,8 @@ That became issue [#25](https://github.com/Kombuchelada/lights/issues/25).
 
 ## Example 2: Auth0, built in a day and removed six months later
 
-*[ADR 0003](adr/0003-remove-auth0.md),
-[PR #23](https://github.com/Kombuchelada/lights/pull/23).*
+_[ADR 0003](adr/0003-remove-auth0.md),
+[PR #23](https://github.com/Kombuchelada/lights/pull/23)._
 
 On 2026-05-29, the same day as the prototype, agents wrote an Auth0 plan
 ([`7620a7b`](https://github.com/Kombuchelada/lights/commit/7620a7b)) and built
@@ -161,12 +161,12 @@ In December I applied the findings of a portfolio review (done first for
 another project) to Lumessa, as four spec issues, each run through the workflow
 above:
 
-| Issue | What it asks for | PR |
-|---|---|---|
+| Issue                                                   | What it asks for                                                                          | PR                                                    |
+| ------------------------------------------------------- | ----------------------------------------------------------------------------------------- | ----------------------------------------------------- |
 | [#25](https://github.com/Kombuchelada/lights/issues/25) | Hub, client and end-to-end tests; only the session's creator can take the controller role | [#44](https://github.com/Kombuchelada/lights/pull/44) |
-| [#26](https://github.com/Kombuchelada/lights/issues/26) | Lint and format checks in CI, deploys that wait for green CI, versioned releases | [#42](https://github.com/Kombuchelada/lights/pull/42) |
-| [#27](https://github.com/Kombuchelada/lights/issues/27) | Design records (ADRs 0004–0010), this page, `AGENTS.md` | [#43](https://github.com/Kombuchelada/lights/pull/43) |
-| [#28](https://github.com/Kombuchelada/lights/issues/28) | A GitHub Pages site, a blog post, an automatically recorded demo GIF | [#45](https://github.com/Kombuchelada/lights/pull/45) |
+| [#26](https://github.com/Kombuchelada/lights/issues/26) | Lint and format checks in CI, deploys that wait for green CI, versioned releases          | [#42](https://github.com/Kombuchelada/lights/pull/42) |
+| [#27](https://github.com/Kombuchelada/lights/issues/27) | Design records (ADRs 0004–0010), this page, `AGENTS.md`                                   | [#43](https://github.com/Kombuchelada/lights/pull/43) |
+| [#28](https://github.com/Kombuchelada/lights/issues/28) | A GitHub Pages site, a blog post, an automatically recorded demo GIF                      | [#45](https://github.com/Kombuchelada/lights/pull/45) |
 
 The specs carry my constraints, not just features. #25 requires every new test
 to fail when the behavior it covers is deliberately broken. #28's demo has to

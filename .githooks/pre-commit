@@ -1,8 +1,13 @@
 #!/bin/bash
-# pre-commit: keep committed Angular SCSS lint-clean so CI's `lint:css` (the
-# design-token gate, see AGENTS.md → Conventions) never goes red after a push.
+# pre-commit: keep staged files Prettier-formatted and committed Angular SCSS
+# lint-clean, so CI's `Format (Prettier)` job and `lint:css` (the design-token
+# gate, see AGENTS.md → Conventions) never go red after a push.
 #
-# Auto-fixes the formatting rules stylelint can fix (e.g. rule-empty-line-before)
+# Prettier: runs `--write` on the staged files it covers (it skips what
+# .prettierignore lists and types it has no parser for) and re-stages them.
+# Needs the repo-root install (`npm install` at the root); skipped without it.
+#
+# stylelint: auto-fixes the formatting rules stylelint can fix (e.g. rule-empty-line-before)
 # on the *staged* .scss files and re-stages them, then blocks the commit only if
 # something unfixable remains. Scoped to apps/management — the client PWA is out
 # of stylelint scope.
@@ -12,8 +17,44 @@
 # fresh clone: `git config core.hooksPath .githooks`.
 set -euo pipefail
 
-# Staged (added/copied/modified) management SCSS, repo-relative.
-mapfile -t staged < <(git diff --cached --name-only --diff-filter=ACM -- apps/management | grep '\.scss$' || true)
+# --- Prettier ----------------------------------------------------------------
+# Staged (added/copied/modified/renamed) files anywhere in the repo, repo-relative,
+# minus any that also have unstaged edits: formatting and re-staging those would
+# sweep the unstaged hunks into the commit, so they're left for CI to flag.
+# Paths are read NUL-separated (`-z`): without it git C-quotes non-ASCII and
+# special names (core.quotePath), and the tools get a path that doesn't exist.
+declare -A partial=()
+while IFS= read -r -d '' f; do partial["$f"]=1; done < <(git diff -z --name-only)
+fmt=()
+while IFS= read -r -d '' f; do
+  if [ -n "${partial[$f]:-}" ]; then
+    echo "pre-commit: $f is partially staged — not formatting it (run 'npm run format')." >&2
+  else
+    fmt+=("$f")
+  fi
+done < <(git diff --cached -z --name-only --diff-filter=ACMR)
+if [ ${#fmt[@]} -gt 0 ]; then
+  if [ -x node_modules/.bin/prettier ]; then
+    if ! node_modules/.bin/prettier --write --ignore-unknown --log-level warn -- "${fmt[@]}"; then
+      echo "pre-commit: Prettier couldn't format a staged file (see above)." >&2
+      echo "            fix it, then re-commit." >&2
+      exit 1
+    fi
+    # Re-stage what Prettier rewrote (all fully staged, so nothing else rides along).
+    git add -- "${fmt[@]}"
+  else
+    echo "pre-commit: Prettier not installed at the repo root — skipping formatting." >&2
+    echo "            run 'npm install' in the repo root to enable it." >&2
+  fi
+fi
+
+# --- stylelint ---------------------------------------------------------------
+# Staged (added/copied/modified) management SCSS, repo-relative (NUL-separated,
+# as above).
+staged=()
+while IFS= read -r -d '' f; do
+  if [[ "$f" == *.scss ]]; then staged+=("$f"); fi
+done < <(git diff --cached -z --name-only --diff-filter=ACM -- apps/management)
 [ ${#staged[@]} -eq 0 ] && exit 0
 
 bin="apps/management/node_modules/.bin/stylelint"

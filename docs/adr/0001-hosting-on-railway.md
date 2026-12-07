@@ -12,6 +12,10 @@ keeping the browser same-origin (no CORS, clean WebSocket upgrade). Deployment i
 Railway-native (each service auto-deploys from `main`); GitHub Actions runs the
 server tests + front-end builds as a non-blocking quality gate.
 
+> **Update (2026-12-07):** CI is the deploy gate. Railway's **Wait for CI** is
+> on for each service, so a red CI run skips that commit's deploy.
+> See [deployment.md](../deployment.md#deploys-wait-for-green-ci).
+
 ## Context & trade-offs
 
 The choice was between **Railway** and **Azure**, the two platforms the owner has
