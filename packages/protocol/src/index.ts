@@ -221,7 +221,10 @@ export const CONTROL_HUB_PATH = '/hubs/control';
 
 /** Hub method names (client → server invocations). */
 export const HubMethods = {
+  /** Client join: `(code, 'client')`. Any other role is refused — see `joinAsController`. */
   joinSession: 'JoinSession',
+  /** Controller join: `(code, controllerToken)`; the token comes from `POST /api/sessions`. */
+  joinAsController: 'JoinAsController',
   sendState: 'SendState',
   leaveSession: 'LeaveSession',
   /** Client → server: confirm the client rendered the state stamped `ts`. */
@@ -240,6 +243,14 @@ export const HubEvents = {
   stateRendered: 'StateRendered',
 } as const;
 
+/** Result of `JoinSession` / `JoinAsController` (mirrors the C# `JoinResult`). */
+export interface JoinResult {
+  sessionId: string;
+  role: 'controller' | 'client';
+  /** The session's last validated state, if any was sent yet. */
+  state?: LightState;
+}
+
 /** Payload of the {@link HubEvents.stateRendered} echo-back event. */
 export interface StateRendered {
   /** The `ts` of the state the client rendered (controller's send clock). */
@@ -254,6 +265,12 @@ export interface CreateSessionResponse {
   joinUrl: string;
   /** ISO-8601 expiry. */
   expiresAt: string;
+  /**
+   * Secret that alone grants the controller role (`JoinAsController`). Opaque
+   * base64url, ≥ 128 bits. Keep it with the controller; never share or put it in
+   * `joinUrl`/the QR — the code by itself only ever joins as client.
+   */
+  controllerToken: string;
 }
 
 const clamp = (n: number, lo: number, hi: number): number =>

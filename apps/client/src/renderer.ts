@@ -6,12 +6,25 @@ import {
   EYE_GRID_CELLS,
   type LightState,
 } from '@lumessa/protocol';
+import { frameAt, type Frame } from './frame';
+
+/** Whether two frames paint the same pixels (for the same state). */
+function sameFrame(a: Frame, b: Frame): boolean {
+  return (
+    a.lightOn === b.lightOn &&
+    a.background === b.background &&
+    a.center.x === b.center.x &&
+    a.center.y === b.center.y
+  );
+}
 
 /**
  * Pure-black canvas renderer. Draws the light as a filled circle whose alpha is
  * the brightness. Flicker is animated locally with requestAnimationFrame from the
- * state's `flickerHz` — we never receive one message per flash. Redraws happen
- * only when the state changes or while animating, to spare battery in a headset.
+ * state's `flickerHz` — we never receive one message per flash. What each frame
+ * shows comes from `frameAt` (a pure function of state, consent, reduced motion
+ * and the rAF clock); a frame is redrawn only when it differs from the last one
+ * or the state changed, to spare battery in a headset.
  *
  * v2 adds two things, both still rendered locally from state:
  *  - **Stereo (dual-pane)** modes split the canvas into left/right panes and draw
@@ -32,12 +45,8 @@ export class Renderer {
     typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   private dirty = true;
-  private visible = true;
-
-  /** A/B background alternation phase: true = show color, false = show black. */
-  private bgVisible = true;
-  private lastToggle = 0;
-  private lastBgToggle = 0;
+  /** The last frame drawn, so an unchanged frame isn't redrawn. */
+  private shown: Frame | null = null;
   private rafId = 0;
 
   constructor(private readonly canvas: HTMLCanvasElement) {
@@ -84,94 +93,34 @@ export class Renderer {
   };
 
   private loop(now: number): void {
-    const s = this.state;
-    const consent = this.flickerConsented;
-    const flickering = consent && s.flickerHz > 0;
-    const abHz = s.background?.hz ?? 0;
-    const alternatingBg = consent && abHz > 0;
-    let changed = this.dirty;
-
-    // KITT sweep is continuous motion: redraw every frame while it runs.
-    if (this.sweeping()) changed = true;
-
-    // Light on/off flicker.
-    if (flickering) {
-      const halfPeriodMs = 1000 / (s.flickerHz * 2);
-      if (now - this.lastToggle >= halfPeriodMs) {
-        this.visible = !this.visible;
-        this.lastToggle = now;
-        changed = true;
-      }
-    } else if (!this.visible) {
-      this.visible = true; // restore to steady-on once flicker stops
-      changed = true;
-    }
-
-    // A/B background alternation (independent rate from the light flicker).
-    if (alternatingBg) {
-      const halfPeriodMs = 1000 / (abHz * 2);
-      if (now - this.lastBgToggle >= halfPeriodMs) {
-        this.bgVisible = !this.bgVisible;
-        this.lastBgToggle = now;
-        changed = true;
-      }
-    } else if (!this.bgVisible) {
-      this.bgVisible = true;
-      changed = true;
-    }
-
-    if (changed) {
-      this.draw();
+    const frame = frameAt(
+      this.state,
+      { flickerConsent: this.flickerConsented, reducedMotion: this.reducedMotion },
+      now,
+    );
+    if (this.dirty || !this.shown || !sameFrame(frame, this.shown)) {
+      this.draw(frame);
+      this.shown = frame;
       this.dirty = false;
     }
 
     this.rafId = requestAnimationFrame(this.loop);
   }
 
-  /** Current backdrop color: black, a steady A/B color, or the A/B "on" phase. */
-  private backgroundCss(): string {
-    const bg = this.state.background;
-    if (!bg) return '#000';
-    // Alternating only happens with consent; the "off" phase is black.
-    if (bg.hz > 0 && this.flickerConsented && !this.bgVisible) return '#000';
-    return `rgb(${bg.color.r}, ${bg.color.g}, ${bg.color.b})`;
-  }
-
-  /** Whether the KITT sweep is currently animating (on, and motion is allowed). */
-  private sweeping(): boolean {
-    return !this.reducedMotion && (this.state.sweep?.hz ?? 0) > 0;
-  }
-
-  /**
-   * The light's effective normalised center, factoring the KITT sweep. The sweep
-   * oscillates one axis sinusoidally around the base `shape` position; with the
-   * sweep off (or reduced motion) this is just the base position.
-   */
-  private sweptCenter(): { x: number; y: number } {
-    const s = this.state;
-    let { x, y } = s.shape;
-    if (this.sweeping() && s.sweep) {
-      const offset =
-        s.sweep.range * Math.sin((performance.now() / 1000) * s.sweep.hz * 2 * Math.PI);
-      if (s.sweep.axis === 'y') y = Math.min(1, Math.max(0, y + offset));
-      else x = Math.min(1, Math.max(0, x + offset));
-    }
-    return { x, y };
-  }
-
-  private draw(): void {
+  private draw(frame: Frame): void {
     const { ctx, canvas } = this;
     const s = this.state;
     const w = canvas.width;
     const h = canvas.height;
+    const bg = frame.background;
 
     ctx.globalAlpha = 1;
-    ctx.fillStyle = this.backgroundCss();
+    ctx.fillStyle = bg ? `rgb(${bg.r}, ${bg.g}, ${bg.b})` : '#000';
     ctx.fillRect(0, 0, w, h);
 
-    if (!this.visible || s.brightness <= 0) return;
+    if (!frame.lightOn || s.brightness <= 0) return;
 
-    const center = this.sweptCenter();
+    const { center } = frame;
 
     if ((s.mode ?? 'mono') === 'mono') {
       const radiusPx = s.shape.radius * (Math.min(w, h) / 2);

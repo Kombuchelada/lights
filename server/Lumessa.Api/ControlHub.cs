@@ -3,7 +3,7 @@ using Microsoft.AspNetCore.SignalR;
 
 namespace Lumessa.Api;
 
-/// <summary>Result returned to a caller of <see cref="ControlHub.JoinSession"/>.</summary>
+/// <summary>Result returned to a caller of <see cref="ControlHub.JoinSession"/> or <see cref="ControlHub.JoinAsController"/>.</summary>
 public sealed record JoinResult(string SessionId, string Role, LightState? State);
 
 /// <summary>
@@ -25,13 +25,43 @@ public sealed class ControlHub : Hub
         _logger = logger;
     }
 
-    public async Task<JoinResult> JoinSession(string code, string role)
+    /// <summary>
+    /// The client's join path: the code alone grants the <c>client</c> role only.
+    /// Any other role is refused (not downgraded), so a code-only caller never
+    /// becomes controller and the controller slot is left untouched.
+    /// </summary>
+    public Task<JoinResult> JoinSession(string code, string role)
     {
-        var session = _store.GetByCode(code)
-            ?? throw new HubException("Session not found or expired.");
+        var session = FindSession(code);
+        if (role != "client")
+        {
+            throw new HubException("Joining as controller requires the session's controller token (JoinAsController).");
+        }
 
-        role = role == "client" ? "client" : "controller";
+        return Join(session, "client");
+    }
 
+    /// <summary>
+    /// The controller's join path: the controller role needs the token returned by
+    /// <c>POST /api/sessions</c>. A matching token takes the slot (e.g. after a page
+    /// refresh); a wrong or missing one is refused and the slot is untouched.
+    /// </summary>
+    public Task<JoinResult> JoinAsController(string code, string? controllerToken)
+    {
+        var session = FindSession(code);
+        if (!session.IsControllerToken(controllerToken))
+        {
+            throw new HubException("Invalid controller token.");
+        }
+
+        return Join(session, "controller");
+    }
+
+    private Session FindSession(string code) =>
+        _store.GetByCode(code) ?? throw new HubException("Session not found or expired.");
+
+    private async Task<JoinResult> Join(Session session, string role)
+    {
         await Groups.AddToGroupAsync(Context.ConnectionId, GroupName(session.Id));
         Context.Items[SessionIdKey] = session.Id;
         Context.Items[RoleKey] = role;
@@ -80,6 +110,12 @@ public sealed class ControlHub : Hub
 
         var session = _store.Get(sessionId)
             ?? throw new HubException("Session not found or expired.");
+
+        // A newer connection with the token (refresh, duplicated tab) holds the slot now.
+        if (session.ControllerConnectionId != Context.ConnectionId)
+        {
+            throw new HubException("Another connection has taken over the controller slot.");
+        }
 
         var clean = ProtocolLimits.Sanitize(state);
         session.LastState = clean;
