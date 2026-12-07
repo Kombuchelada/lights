@@ -37,6 +37,15 @@ function loadSession(): CreateSessionResponse | null {
   }
 }
 
+/**
+ * True when the hub itself refused the call. `@microsoft/signalr` has no error
+ * class for it: a server `HubException` arrives as a plain `Error` whose message
+ * carries `HubException: …`, unlike transport failures (connection closed).
+ */
+function isServerRefusal(err: unknown): boolean {
+  return err instanceof Error && err.message.includes('HubException:');
+}
+
 function saveSession(session: CreateSessionResponse | null): void {
   try {
     if (session) sessionStorage.setItem(SESSION_KEY, JSON.stringify(session));
@@ -159,8 +168,10 @@ export class ControlService {
   }
 
   /**
-   * `JoinAsController` with the session's token. A refusal means the session is
-   * gone for good (expired, or the server restarted), so drop it and go idle.
+   * `JoinAsController` with the session's token. A server refusal means the
+   * session is gone for good (expired, or the server restarted), so drop it and
+   * go idle. Anything else (the connection dropped mid-join) keeps the session
+   * for the automatic reconnect or the next page load.
    */
   private async join(conn: HubConnection, session: CreateSessionResponse): Promise<JoinResult | null> {
     try {
@@ -169,8 +180,9 @@ export class ControlService {
         session.code,
         session.controllerToken,
       );
-    } catch {
-      this.endSession();
+    } catch (err) {
+      if (isServerRefusal(err)) this.endSession();
+      else this.status.set('disconnected');
       return null;
     }
   }

@@ -8,12 +8,17 @@ import { ControlService } from './control.service';
  * The hub, faked at the `@microsoft/signalr` boundary: a tiny in-memory server
  * that knows which (code, controller token) pairs are live sessions and answers
  * `JoinAsController` the way the real hub does (result, or a HubException).
+ * `net` breaks the network instead: the server can't be reached, or the
+ * connection drops while a join is in flight.
  */
 // Hoisted above the bundle's imports, so no `async` and no class fields here:
 // esbuild would reach for helpers from a chunk that isn't loaded yet.
 const hub = vi.hoisted(() => {
   const sessions = new Map<string, { token: string; state?: unknown }>();
-  const hubError = (msg: string) => Promise.reject(new Error(`HubException: ${msg}`));
+  const net = { down: false, dropsJoins: false };
+  // What @microsoft/signalr rejects with when the server throws a HubException.
+  const hubError = (method: string, msg: string) =>
+    Promise.reject(new Error(`An unexpected error occurred invoking '${method}' on the server. HubException: ${msg}`));
 
   class FakeConnection {
     state: string;
@@ -36,6 +41,7 @@ const hub = vi.hoisted(() => {
       this.closed = fn;
     }
     start(): Promise<void> {
+      if (net.down) return Promise.reject(new Error('Failed to complete negotiation with the server: TypeError: Failed to fetch'));
       this.state = 'Connected';
       return Promise.resolve();
     }
@@ -47,12 +53,15 @@ const hub = vi.hoisted(() => {
     }
     invoke(method: string, code: string, token: string): Promise<unknown> {
       // The hub refuses any code-only role but "client".
-      if (method === 'JoinSession') return hubError('Joining as controller requires the controller token.');
+      if (method === 'JoinSession') return hubError(method, 'Joining as controller requires the controller token.');
       if (method !== 'JoinAsController') return Promise.resolve(undefined);
       this.joins.push([code, token]);
+      if (net.dropsJoins) {
+        return Promise.reject(new Error('Invocation canceled due to the underlying connection being closed.'));
+      }
       const session = sessions.get(code);
-      if (!session) return hubError('Session not found or expired.');
-      if (session.token !== token) return hubError('Invalid controller token.');
+      if (!session) return hubError(method, 'Session not found or expired.');
+      if (session.token !== token) return hubError(method, 'Invalid controller token.');
       return Promise.resolve({ sessionId: `id-${code}`, role: 'controller', state: session.state });
     }
   }
@@ -74,7 +83,7 @@ const hub = vi.hoisted(() => {
       return c;
     }
   }
-  return { sessions, connections, FakeBuilder, last: () => connections[connections.length - 1] };
+  return { sessions, net, connections, FakeBuilder, last: () => connections[connections.length - 1] };
 });
 
 vi.mock('@microsoft/signalr', () => ({
@@ -119,6 +128,8 @@ describe('ControlService session', () => {
     sessionStorage.clear();
     hub.sessions.clear();
     hub.connections.length = 0;
+    hub.net.down = false;
+    hub.net.dropsJoins = false;
   });
 
   it('joins with the controller token and rejoins it after a page refresh', async () => {
@@ -153,6 +164,7 @@ describe('ControlService session', () => {
     [
       'on page refresh',
       async () => {
+        sessionStorage.setItem('lumessa:controllerSession', JSON.stringify(SESSION));
         const { control } = loadPage(); // the session expired while the tab was away
         await vi.waitFor(() => expect(hub.last()?.joins.length).toBe(1));
         return control;
@@ -169,8 +181,6 @@ describe('ControlService session', () => {
       },
     ],
   ])('a refused rejoin %s forgets the session and returns to idle', async (_when, rejoin) => {
-    sessionStorage.setItem('lumessa:controllerSession', JSON.stringify(SESSION));
-
     const control = await rejoin();
 
     expect(control.status()).toBe('idle');
@@ -183,5 +193,51 @@ describe('ControlService session', () => {
     const { control: next } = loadPage();
     expect(next.session()).toBeNull();
     expect(hub.connections.length).toBe(before);
+  });
+
+  it.each([
+    [
+      'the server is unreachable on page refresh',
+      async () => {
+        hub.net.down = true;
+        sessionStorage.setItem('lumessa:controllerSession', JSON.stringify(SESSION));
+        const { control } = loadPage();
+        await vi.waitFor(() => expect(control.status()).toBe('disconnected'));
+        return control;
+      },
+    ],
+    [
+      'the connection drops mid-join on page refresh',
+      async () => {
+        hub.net.dropsJoins = true;
+        sessionStorage.setItem('lumessa:controllerSession', JSON.stringify(SESSION));
+        const { control } = loadPage();
+        await vi.waitFor(() => expect(hub.last()?.joins.length).toBe(1));
+        return control;
+      },
+    ],
+    [
+      'the connection drops mid-join on reconnect',
+      async () => {
+        const control = await startSession();
+        hub.net.dropsJoins = true;
+        await hub.last().reconnected!();
+        return control;
+      },
+    ],
+  ])('when %s, the tab keeps its session for the next page load', async (_when, fail) => {
+    hub.sessions.set(SESSION.code, { token: SESSION.controllerToken });
+
+    const control = await fail();
+
+    expect(control.status()).toBe('disconnected');
+    expect(control.session()).toEqual(SESSION);
+    expect(JSON.parse(sessionStorage.getItem('lumessa:controllerSession')!)).toEqual(SESSION);
+
+    // The network is back: the next page load rejoins as controller.
+    hub.net.down = hub.net.dropsJoins = false;
+    const { control: next } = loadPage();
+    await vi.waitFor(() => expect(next.status()).toBe('connected'));
+    expect(next.session()).toEqual(SESSION);
   });
 });
