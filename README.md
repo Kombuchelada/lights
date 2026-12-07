@@ -166,18 +166,47 @@ service. Pushes to `main` deploy automatically. See
 | Controller | <https://app.lumessa.xyz>  |
 | Client     | <https://join.lumessa.xyz> |
 
+## How it's built
+
+I built Lumessa with AI coding agents writing nearly all of the code, tests and
+docs. I owned the product and safety decisions, the protocol design, testing on
+real devices, review and acceptance, and deployment. Agents work from
+[`AGENTS.md`](AGENTS.md) and the ADRs below, and larger changes run as spec
+issues split into tickets for parallel agents, ending in a PR I review.
+[How I built it](docs/how-it-was-built.md) covers the workflow and three examples
+from the history, including tests that covered code production never ran.
+
 ## Documentation
 
-| Doc                                    | Covers                                                                              |
-| -------------------------------------- | ----------------------------------------------------------------------------------- |
-| [Architecture](docs/architecture.md)   | Components, pairing and session lifecycle, design principles                        |
-| [Protocol](docs/protocol.md)           | The hub methods and events, `LightState`, limits, and versioning                    |
-| [Roadmap](docs/roadmap.md)             | What's built, what's next, and what's deferred                                      |
-| [Testing](docs/testing.md)             | HTTPS/LAN setup for real devices and the manual test scripts                        |
-| [Accessibility](docs/accessibility.md) | The audit findings and the a11y checklist                                           |
-| [Design system](docs/design-system.md) | Controller tokens and how stylelint enforces them                                   |
-| [Releasing](docs/releasing.md)         | Versioning, cutting a release, and the release workflow ([changelog](CHANGELOG.md)) |
-| [Glossary](CONTEXT.md)                 | Domain vocabulary                                                                   |
+| Doc                                        | Covers                                                                              |
+| ------------------------------------------ | ----------------------------------------------------------------------------------- |
+| [Architecture](docs/architecture.md)       | Components, pairing and session lifecycle, design principles                        |
+| [Protocol](docs/protocol.md)               | The hub methods and events, `LightState`, limits, and versioning                    |
+| [Roadmap](docs/roadmap.md)                 | What's built, what's next, and what's deferred                                      |
+| [Testing](docs/testing.md)                 | HTTPS/LAN setup for real devices and the manual test scripts                        |
+| [Accessibility](docs/accessibility.md)     | The audit findings and the a11y checklist                                           |
+| [Design system](docs/design-system.md)     | Controller tokens and how stylelint enforces them                                   |
+| [Deployment](docs/deployment.md)           | The Railway services, domains, and DNS                                              |
+| [Releasing](docs/releasing.md)             | Versioning, cutting a release, and the release workflow ([changelog](CHANGELOG.md)) |
+| [Glossary](CONTEXT.md)                     | Domain vocabulary                                                                   |
+| [How I built it](docs/how-it-was-built.md) | The agent workflow, what I owned, and worked examples                               |
+| [`AGENTS.md`](AGENTS.md)                   | The guide AI agents work from: layout, checks, conventions, gotchas                 |
+
+### Architecture decision records
+
+| ADR                                                             | Decision                                               |
+| --------------------------------------------------------------- | ------------------------------------------------------ |
+| [0001](docs/adr/0001-hosting-on-railway.md)                     | Host on Railway                                        |
+| [0002](docs/adr/0002-css-design-system-over-framework.md)       | Handcrafted CSS with tokens, not a UI framework        |
+| [0003](docs/adr/0003-remove-auth0.md)                           | Remove Auth0; no accounts for now                      |
+| [0004](docs/adr/0004-server-authoritative-state.md)             | The server sanitizes every state it stores or relays   |
+| [0005](docs/adr/0005-declarative-state-client-timed-stimuli.md) | Sync declarative state; time the stimuli on the client |
+| [0006](docs/adr/0006-additive-protocol-versioning.md)           | Grow the protocol additively; v2 is a superset of v1   |
+| [0007](docs/adr/0007-dual-pane-stereo-clock-grid.md)            | Dual-pane stereo render with clock-grid targeting      |
+| [0008](docs/adr/0008-echo-back-delivery-confirmation.md)        | Echo-back: the client confirms each state it renders   |
+| [0009](docs/adr/0009-photosensitivity-consent-gate.md)          | Gate every flash behind consent on the client          |
+| [0010](docs/adr/0010-session-code-as-only-gate.md)              | The session code is the only gate                      |
+| [0011](docs/adr/0011-controller-token.md)                       | A controller token gates the controller role           |
 
 ## Security
 

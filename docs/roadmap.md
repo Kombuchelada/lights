@@ -141,4 +141,4 @@ without reworking the realtime core.
 
 - [`architecture.md`](architecture.md) — system shape, realtime model, decisions.
 - [`protocol.md`](protocol.md) — the wire contract (messages, types, limits).
-- `CLAUDE.md` — working layout, run commands, gotchas.
+- [`AGENTS.md`](../AGENTS.md) — working layout, run and check commands, gotchas.
