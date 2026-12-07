@@ -51,7 +51,8 @@ export class ViewService {
 
   toggleCard(id: CardId): void {
     const next = new Set(this.collapsed());
-    next.has(id) ? next.delete(id) : next.add(id);
+    if (next.has(id)) next.delete(id);
+    else next.add(id);
     this.collapsed.set(next);
   }
 

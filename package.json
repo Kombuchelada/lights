@@ -9,7 +9,13 @@
     "client:dev": "npm --prefix apps/client run dev",
     "client:build": "npm --prefix apps/client run build",
     "management:start": "npm --prefix apps/management start",
-    "management:build": "npm --prefix apps/management run build"
+    "management:build": "npm --prefix apps/management run build",
+    "lint": "npm --prefix packages/protocol run lint && npm --prefix apps/client run lint && npm --prefix apps/management run lint",
+    "format": "prettier --write .",
+    "format:check": "prettier --check ."
+  },
+  "devDependencies": {
+    "prettier": "3.10.1"
   },
   "engines": {
     "node": ">=22",

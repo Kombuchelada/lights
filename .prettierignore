@@ -1,0 +1,7 @@
+# Prettier also skips everything in .gitignore (node_modules, dist, bin/obj, …)
+# and file types it has no parser for (C# is dotnet format's job).
+package-lock.json
+# SCSS is stylelint's job (apps/management, the design-token gate).
+*.scss
+# Vendored agent skills: kept byte-identical to upstream.
+.claude/skills/
