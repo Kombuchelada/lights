@@ -12,6 +12,7 @@ working light-control prototype.
 - `packages/protocol/` — shared TS types/limits; **mirrors the C# DTOs**.
 - `docs/architecture.md`, `docs/protocol.md`, `docs/roadmap.md` — design, wire contract, feature roadmap (read these).
 - `docs/deployment.md`, `docs/adr/` — Railway hosting runbook + architecture decision records.
+- `site/` — the GitHub Pages site (https://kombuchelada.github.io/lights/): static HTML + `assets/site.css`, shared `_partials/` stamped in by `scripts/build-site.mjs` (→ `_site/`, gitignored). Deployed by `.github/workflows/pages.yml`; check with `scripts/check-site.sh`. Links inside the site are **relative** (it's served under `/lights/`). Social card: `docs/images/social-preview.html` → `scripts/render-social-preview.sh`.
 - Public repo, **all rights reserved** (`LICENSE`); `SECURITY.md` routes reports to private advisories.
 
 ## Run (dev)
