@@ -35,6 +35,7 @@ public sealed class InMemorySessionStore : ISessionStore
                 Code = code,
                 CreatedAt = now,
                 ExpiresAt = now + ttl,
+                ControllerToken = Session.NewControllerToken(),
             };
 
             if (_codeToId.TryAdd(code, session.Id))

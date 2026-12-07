@@ -19,7 +19,8 @@ so it stays auth-friendly:
 ```
 POST /api/sessions
 → 200 { "sessionId": "…", "code": "K3F9Q2", "joinUrl": "https://…/?code=K3F9Q2",
-        "expiresAt": "2026-05-29T16:30:00Z" }
+        "expiresAt": "2026-05-29T16:30:00Z",
+        "controllerToken": "q0Zp…base64url…" }
 
 GET  /api/sessions/{code}   → 200 { "sessionId", "expiresAt" } | 404 { "error": "not_found" }
 GET  /healthz               → 200 { "status": "ok" }
@@ -28,11 +29,25 @@ GET  /healthz               → 200 { "status": "ok" }
 CORS is wide-open in dev (any origin, credentials allowed); lock it down to known
 origins before any non-local deployment.
 
+### Controller token (who may drive the light)
+
+The 6-char code is shared with the headset (typed, `?code=` link, QR), so it
+must not be enough to drive a light that can flash. `POST /api/sessions`
+returns a **`controllerToken`** — 32 CSPRNG bytes, base64url — to the session's
+creator only; it is never part of `joinUrl` or the QR. The controller joins with
+`JoinAsController(code, controllerToken)`; the code alone (`JoinSession`) only
+ever yields the client role, and only the controller may `SendState`. The
+controller app keeps the session response (token included) in `sessionStorage`
+for that tab, so a page refresh rejoins as controller; a refused rejoin
+(expired/unknown session) clears it. The token lives as long as the session
+(1 h) and is not otherwise rotated.
+
 ### Hub methods (client → server)
 
 | Method | Args | Notes |
 |---|---|---|
-| `JoinSession` | `code: string, role: "controller" \| "client"` | Joins the SignalR group `session:{sessionId}`. Codes are matched case-insensitively. |
+| `JoinSession` | `code: string, role: "client"` | The client's join. Joins the SignalR group `session:{sessionId}`. Codes are matched case-insensitively. Any role other than `"client"` is **refused** (`HubException`), not downgraded. |
+| `JoinAsController` | `code: string, controllerToken: string` | The controller's join. Takes the controller slot iff the token matches the session's (constant-time compare); a wrong or missing token is refused and the slot is untouched. A matching token replaces the previous controller connection (page refresh). |
 | `SendState`   | `state: LightState` | Controller only. Server validates/clamps, stores as last state, relays to the *other* members of the group (`OthersInGroup`). |
 | `AckState`    | `ts: number` | Client only (echo-back). Confirms the client rendered the state stamped `ts`; the server relays it to the controller as `StateRendered`. Throttled client-side (latest-wins). |
 | `LeaveSession`| — | Optional; disconnect is handled automatically. |

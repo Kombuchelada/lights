@@ -29,14 +29,13 @@ public sealed class HubServer : IDisposable
                 services.AddSingleton<ISessionStore>(new InMemorySessionStore(Clock))));
     }
 
-    /// <summary><c>POST /api/sessions</c>, as the controller does; returns the session code.</summary>
-    public async Task<string> CreateSessionAsync()
+    /// <summary><c>POST /api/sessions</c>, as the controller does; returns the wire response.</summary>
+    public async Task<CreatedSession> CreateSessionAsync()
     {
         using var http = _factory.CreateClient();
         var response = await http.PostAsync("/api/sessions", null);
         response.EnsureSuccessStatusCode();
-        var created = await response.Content.ReadFromJsonAsync<CreatedSession>();
-        return created!.Code;
+        return (await response.Content.ReadFromJsonAsync<CreatedSession>())!;
     }
 
     /// <summary>A started hub connection that records every server → caller message.</summary>
@@ -57,18 +56,28 @@ public sealed class HubServer : IDisposable
         return peer;
     }
 
-    /// <summary>Connect and <c>JoinSession(code, role)</c> in one step.</summary>
-    public async Task<HubPeer> JoinAsync(string code, string role)
+    /// <summary>Connect and <c>JoinSession(code, "client")</c> in one step.</summary>
+    public async Task<HubPeer> JoinAsClientAsync(CreatedSession session)
     {
         var peer = await ConnectAsync();
-        peer.Join = await peer.Connection.InvokeAsync<JoinResult>("JoinSession", code, role);
+        peer.Join = await peer.Connection.InvokeAsync<JoinResult>("JoinSession", session.Code, "client");
+        return peer;
+    }
+
+    /// <summary>Connect and <c>JoinAsController(code, controllerToken)</c> in one step.</summary>
+    public async Task<HubPeer> JoinAsControllerAsync(CreatedSession session)
+    {
+        var peer = await ConnectAsync();
+        peer.Join = await peer.Connection.InvokeAsync<JoinResult>(
+            "JoinAsController", session.Code, session.ControllerToken);
         return peer;
     }
 
     public void Dispose() => _factory.Dispose();
-
-    private sealed record CreatedSession(string SessionId, string Code);
 }
+
+/// <summary>The <c>POST /api/sessions</c> body as the wire carries it (camelCase JSON).</summary>
+public sealed record CreatedSession(string SessionId, string Code, string JoinUrl, string? ControllerToken);
 
 /// <summary>
 /// One hub connection plus an inbox per server → caller event, subscribed before
@@ -94,7 +103,7 @@ public sealed class HubPeer : IAsyncDisposable
 
     public HubConnection Connection { get; }
 
-    /// <summary>The <c>JoinSession</c> result, when joined via <see cref="HubServer.JoinAsync"/>.</summary>
+    /// <summary>The join result, when joined via <see cref="HubServer.JoinAsClientAsync"/> or <see cref="HubServer.JoinAsControllerAsync"/>.</summary>
     public JoinResult? Join { get; set; }
 
     public Task<LightState> NextStateAsync() => Next(_states);
