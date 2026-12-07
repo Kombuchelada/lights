@@ -46,18 +46,18 @@ app.UseCors(CorsPolicy);
 
 app.MapGet("/healthz", () => Results.Ok(new { status = "ok" }));
 
-// Controller creates a session and receives a code + QR-able join URL.
+// Controller creates a session and receives a code + QR-able join URL, plus the
+// controller token that alone grants the controller role (never put in joinUrl).
 app.MapPost("/api/sessions", (ISessionStore store, IConfiguration config) =>
 {
     var session = store.Create(TimeSpan.FromHours(1));
     var clientBase = (config["Client:BaseUrl"] ?? "http://localhost:5173").TrimEnd('/');
-    return Results.Ok(new
-    {
-        sessionId = session.Id,
-        code = session.Code,
-        joinUrl = $"{clientBase}/?code={session.Code}",
-        expiresAt = session.ExpiresAt,
-    });
+    return Results.Ok(new CreateSessionResponse(
+        SessionId: session.Id,
+        Code: session.Code,
+        JoinUrl: $"{clientBase}/?code={session.Code}",
+        ExpiresAt: session.ExpiresAt,
+        ControllerToken: session.ControllerToken));
 });
 
 // Lightweight existence check for the client's manual code entry.
