@@ -18,6 +18,8 @@ ROOT="${CLAUDE_PROJECT_DIR:-$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)}
 # this is the only thing that turns them on. Cheap and idempotent.
 if command -v git >/dev/null 2>&1 && git -C "$ROOT" rev-parse --is-inside-work-tree >/dev/null 2>&1; then
   git -C "$ROOT" config core.hooksPath .githooks || true
+  # Let `git blame` skip the mechanical reformat commits listed there.
+  git -C "$ROOT" config blame.ignoreRevsFile .git-blame-ignore-revs || true
 fi
 
 # Web-only below: on a developer's own machine the toolchain is already present.
@@ -96,7 +98,8 @@ fi
 
 # --- npm dependencies ------------------------------------------------------
 # `npm install` (not `ci`) so the post-hook container cache reuses node_modules.
-for dir in packages/protocol apps/client apps/management; do
+# The root install is Prettier (format checks + the pre-commit hook).
+for dir in . packages/protocol apps/client apps/management; do
   if [ -f "$ROOT/$dir/package.json" ]; then
     echo "[session-start] npm install — $dir"
     npm install --prefix "$ROOT/$dir"

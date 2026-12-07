@@ -5,7 +5,8 @@ out **M7**. Read with [`accessibility.md`](accessibility.md) (a11y checklist),
 [`architecture.md`](architecture.md), and [`deployment.md`](deployment.md).
 
 Automated coverage already runs in CI: server xUnit (`Lumessa.Api.Tests`) and the
-controller's unit tests (`apps/management`, vitest). This doc covers what those
+controller's unit tests (`apps/management`, vitest), plus the lint and format
+checks ([README → Checks](../README.md#checks)). This doc covers what those
 can't — the realtime path, the renderer, and the secure-context browser APIs
 **on an actual phone in a headset**.
 

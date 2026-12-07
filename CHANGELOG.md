@@ -10,8 +10,11 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html). The versi
 
 ### Added
 
-- Lint and format checks in CI: ESLint, Prettier, `dotnet format`, and actionlint for the
-  workflows, each as its own named step.
+- Lint and format checks in CI, each its own named job or step: ESLint (angular-eslint for the
+  controller, typescript-eslint for the client and protocol), Prettier `--check` repo-wide (TS,
+  HTML, CSS, JSON, Markdown, YAML), `dotnet format --verify-no-changes` for the server, and
+  actionlint for the workflows. Local `npm run lint` / `format` / `format:check` scripts, and the
+  pre-commit hook now runs Prettier on staged files. README badges for each check.
 - Versioned releases: this changelog, the root `package.json` version as the single source of
   truth, `scripts/release-notes.mjs`, and a release workflow that turns a `vX.Y.Z` tag into a
   GitHub Release (with a `workflow_dispatch` dry run). See `docs/releasing.md`.
@@ -21,6 +24,8 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html). The versi
 
 - Deploys can wait for green CI: `docs/deployment.md` documents turning on Railway's "Wait for CI"
   for each service, so a red run skips that commit's deploy.
+- The repo was reformatted with Prettier once (listed in `.git-blame-ignore-revs`); the
+  controller's Prettier config is now the repo-wide `.prettierrc`.
 
 ## [0.4.0] - 2026-12-06
 

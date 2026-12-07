@@ -13,6 +13,10 @@
 <p align="center">
   <a href="https://github.com/Kombuchelada/lights/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/Kombuchelada/lights/actions/workflows/ci.yml/badge.svg" /></a>
   <a href="https://github.com/Kombuchelada/lights/releases"><img alt="Release" src="https://img.shields.io/github/v/release/Kombuchelada/lights?sort=semver" /></a>
+  <a href="#checks"><img alt="Lint: ESLint" src="https://img.shields.io/badge/lint-ESLint-4B32C3?logo=eslint&logoColor=white" /></a>
+  <a href="#checks"><img alt="Code style: Prettier" src="https://img.shields.io/badge/code_style-Prettier-F7B93E?logo=prettier&logoColor=white" /></a>
+  <a href="#checks"><img alt="C# style: dotnet format" src="https://img.shields.io/badge/C%23_style-dotnet_format-512BD4?logo=dotnet&logoColor=white" /></a>
+  <a href="#checks"><img alt="Workflows: actionlint" src="https://img.shields.io/badge/workflows-actionlint-2088FF?logo=githubactions&logoColor=white" /></a>
   <img alt=".NET 10" src="https://img.shields.io/badge/.NET-10-512BD4?logo=dotnet&logoColor=white" />
   <img alt="Angular 21" src="https://img.shields.io/badge/Angular-21-DD0031?logo=angular&logoColor=white" />
   <img alt="SignalR" src="https://img.shields.io/badge/realtime-SignalR-0078D4" />
@@ -120,6 +124,25 @@ cd apps/client && npm run build                  # client typecheck + build
 ```
 
 CI runs all of these on every push and pull request.
+
+### Checks
+
+Lint and format checks, each its own job or step in CI (the CI badge above is their combined
+status):
+
+```bash
+npm install                                      # once, at the repo root: Prettier
+npm run format:check                             # Prettier: TS, HTML, CSS, JSON, Markdown, YAML
+npm run format                                   # ...and fix it
+npm run lint                                     # ESLint in protocol, client, and controller
+cd apps/management && npm run lint               # ESLint, one package (also apps/client, packages/protocol)
+dotnet format server/Lumessa.sln --verify-no-changes   # C# style (drop the flag to fix)
+docker run --rm -v "$PWD:/repo" -w /repo rhysd/actionlint:1.7.12 -color   # workflows
+```
+
+The pre-commit hook (`.githooks/pre-commit`, on via `git config core.hooksPath .githooks`)
+runs Prettier on staged files and re-stages them, so formatting rarely reaches CI. `git blame`
+skips the one-time reformat with `git config blame.ignoreRevsFile .git-blame-ignore-revs`.
 
 ## Deployment
 

@@ -72,6 +72,12 @@ Controller "Start session" → 6-char code → client joins by code or `?code=`.
   SCSS and re-stages it, so formatting lapses never reach CI; if it can't
   auto-fix, it blocks the commit. The client PWA is out of scope — it's a thin
   single-tool renderer.
+- **Lint/format:** ESLint per package (`npm run lint`; root `npm run lint` runs
+  all three), Prettier repo-wide from the root install (`npm run format:check` /
+  `format`; config `.prettierrc`), `dotnet format` for `server/`, actionlint for
+  workflows: each is its own CI job/step; commands in README → Checks. The
+  pre-commit hook also runs Prettier on fully staged files and re-stages them.
+  Mechanical reformat commits go in `.git-blame-ignore-revs`.
 
 ## Status
 
