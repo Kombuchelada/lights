@@ -51,6 +51,11 @@ and runs the lint/format checks; the job list is in the workflow itself.
 
 ### Deploys wait for green CI
 
+> **Status: off.** Wait for CI is a per-service dashboard toggle and is not yet
+> switched on for any service (`source.checkSuites: false`), so deploys still
+> build on every push regardless of CI. The gate below takes effect once the
+> **Turn it on** steps are done for all three services.
+
 With Railway's **Wait for CI** on for a service (steps below), a push to `main`
 creates its deployment in a **WAITING** state until every GitHub Actions
 workflow run on that commit has finished:

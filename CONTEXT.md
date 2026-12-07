@@ -94,8 +94,8 @@ The mechanism that keeps the design system from drifting: a stylelint rule
 exists, paired with the human-readable `docs/design-system.md`. Adopted
 **phased** — color enforcement first, then radius, spacing, and type each
 tokenized + adopted before its rule is tightened, so CI never becomes a wall of
-red. Lives in the CI `build-frontends` job (non-blocking gate: drift is visible,
-but does not block the Railway deploy).
+red. Runs in the CI `management` job ("Controller (lint + test + build)"); with
+Railway's Wait for CI on, a red run skips that commit's deploy.
 _Avoid_: "the linter" (ambiguous — Angular/TS also lint).
 
 ### Component patterns

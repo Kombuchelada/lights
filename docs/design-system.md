@@ -66,9 +66,10 @@ npm run lint:css        # check
 npm run lint:css:fix    # auto-fix the standard-config cosmetic rules
 ```
 
-CI runs `lint:css` in the `build-frontends` job. Like the rest of the CI gate,
-it is **non-blocking** for the Railway deploy — it makes drift visible, it does
-not gate the release.
+CI runs `lint:css` in the `management` job ("Controller (lint + test + build)").
+Like the rest of CI it gates the deploy: with Railway's **Wait for CI** on, a red
+run skips that commit's deploy
+([deployment.md](deployment.md#deploys-wait-for-green-ci)).
 
 ### Phased rollout
 

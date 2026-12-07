@@ -56,8 +56,14 @@ if (start === -1) {
   fail(`CHANGELOG.md has no "## [${version}] - YYYY-MM-DD" section`);
 }
 const dated = new RegExp(`^## \\[${escaped}\\] - (\\d{4}-\\d{2}-\\d{2})\\s*$`).exec(lines[start]);
-if (!dated || Number.isNaN(Date.parse(dated[1]))) {
+if (!dated) {
   fail(`CHANGELOG.md heading "${lines[start]}" needs a date: "## [${version}] - YYYY-MM-DD"`);
+}
+// Date.parse rolls an impossible day over (2026-02-31 is March 3), so the date
+// must survive a round trip unchanged.
+const time = Date.parse(dated[1]);
+if (Number.isNaN(time) || new Date(time).toISOString().slice(0, 10) !== dated[1]) {
+  fail(`CHANGELOG.md heading "${lines[start]}" has an impossible date ${dated[1]}`);
 }
 
 // The body runs to the next "## " heading. The last section is followed by the
