@@ -1,0 +1,13 @@
+{
+  "name": "lumessa-demo-recorder",
+  "private": true,
+  "license": "UNLICENSED",
+  "type": "module",
+  "description": "Records the README/site demo: the controller driving the client side by side. See record.mjs --help.",
+  "scripts": {
+    "record": "node record.mjs"
+  },
+  "devDependencies": {
+    "playwright": "1.64.1"
+  }
+}

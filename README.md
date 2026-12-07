@@ -18,10 +18,11 @@
   <img alt="PWA" src="https://img.shields.io/badge/client-PWA-5A0FC8" />
 </p>
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/controller-dark.png" />
-  <img alt="The Lumessa controller: a live stereo preview above cards for color, position, stereo targeting, flicker, A/B background, and sweep." src="docs/assets/controller-light.png" />
-</picture>
+<p align="center">
+  <a href="docs/images/demo.mp4"><img alt="Demo: the controller (left) drives the client (right, a phone in a headset) in realtime. The client joins by typing the session code. Then the light on the client dims and brightens, shrinks and grows, moves to new positions on the screen, and sweeps slowly from side to side, each change following the controller's sliders." src="docs/images/demo.gif" width="960" /></a>
+  <br />
+  <sub>Recorded automatically from a local stack (<a href="docs/images/demo.mp4">MP4</a>).</sub>
+</p>
 
 A clinician uses the **controller** to drive a colored light on a **client** screen:
 a phone in a Cardboard-style headset, or any browser. Every change reaches the
@@ -53,6 +54,11 @@ client in realtime, and the controller confirms when it has rendered.
   and meets WCAG AA ([audit](docs/accessibility.md)).
 - **Client**: an installable PWA that paints pure black around the light, with
   Screen Wake Lock, tap-to-fullscreen, and reconnect on refresh.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/controller-dark.png" />
+  <img alt="The Lumessa controller: a live stereo preview above cards for color, position, stereo targeting, flicker, A/B background, and sweep." src="docs/assets/controller-light.png" />
+</picture>
 
 <p align="center">
   <img alt="The client rendering a two-pane stereo stimulus on a black screen." src="docs/assets/client-stereo.png" width="640" />
@@ -119,6 +125,21 @@ cd apps/client && npm run build                  # client typecheck + build
 ```
 
 CI runs all of these on every push and pull request.
+
+### Demo recording
+
+The demo above is the output of a script, not a screen capture by hand. It
+starts its own server, controller, and client on free local ports, drives the
+controller and the client side by side with Playwright, and encodes
+`docs/images/demo.mp4`, `demo.gif`, and `demo-poster.png` with ffmpeg:
+
+```bash
+npm ci --prefix apps/management && npm ci --prefix apps/client && npm ci --prefix scripts/demo
+npx --prefix scripts/demo playwright install chromium-headless-shell   # once
+node scripts/demo/record.mjs            # --help for ports, size, and pacing options
+```
+
+It needs ffmpeg and the .NET SDK, and stops only the processes it started.
 
 ## Deployment
 
