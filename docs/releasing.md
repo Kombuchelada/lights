@@ -18,11 +18,12 @@ their own and stay as they are; ignore them.
 
 1. On an up-to-date `main`, pick the next version: a patch for fixes only, a minor for new
    features, a major for a breaking protocol change.
-2. Bump `version` in the root `package.json`.
+2. Bump the version with `npm version X.Y.Z --no-git-tag-version` at the repo root, which updates
+   the root `package.json` and `package-lock.json` together.
 3. In `CHANGELOG.md`, rename `## [Unreleased]` to `## [X.Y.Z] - YYYY-MM-DD` (today's date), and add
    a fresh, empty `## [Unreleased]` above it. At the bottom, point `[unreleased]` at
    `compare/vX.Y.Z...HEAD` and add a `[X.Y.Z]` link comparing the previous tag with `vX.Y.Z`.
-4. Dry-run it locally (below), then commit both files and push to `main`.
+4. Dry-run it locally (below), then commit the three files and push to `main`.
 5. Once that commit's CI is green and Railway has deployed it, tag it and push the tag. (The
    Release run is another check on the same commit, so with Railway's "Wait for CI" on, tagging
    earlier can hold the deploy until it finishes, or skip the deploy if it fails.)
