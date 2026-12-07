@@ -12,6 +12,7 @@
 
 <p align="center">
   <a href="https://github.com/Kombuchelada/lights/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/Kombuchelada/lights/actions/workflows/ci.yml/badge.svg" /></a>
+  <a href="https://github.com/Kombuchelada/lights/releases"><img alt="Release" src="https://img.shields.io/github/v/release/Kombuchelada/lights?sort=semver" /></a>
   <img alt=".NET 10" src="https://img.shields.io/badge/.NET-10-512BD4?logo=dotnet&logoColor=white" />
   <img alt="Angular 21" src="https://img.shields.io/badge/Angular-21-DD0031?logo=angular&logoColor=white" />
   <img alt="SignalR" src="https://img.shields.io/badge/realtime-SignalR-0078D4" />
@@ -143,6 +144,7 @@ service. Pushes to `main` deploy automatically. See
 | [Testing](docs/testing.md) | HTTPS/LAN setup for real devices and the manual test scripts |
 | [Accessibility](docs/accessibility.md) | The audit findings and the a11y checklist |
 | [Design system](docs/design-system.md) | Controller tokens and how stylelint enforces them |
+| [Releasing](docs/releasing.md) | Versioning, cutting a release, and the release workflow ([changelog](CHANGELOG.md)) |
 | [Glossary](CONTEXT.md) | Domain vocabulary |
 
 ## Security

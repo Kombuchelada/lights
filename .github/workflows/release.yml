@@ -1,0 +1,65 @@
+name: Release
+
+# Pushing a vX.Y.Z tag publishes a GitHub Release whose notes are that version's
+# CHANGELOG.md section, once scripts/release-notes.mjs confirms the tag matches the
+# root package.json version and the section exists. Running it by hand
+# (workflow_dispatch) is a dry run: the same checks, notes in the job summary,
+# nothing published. How to cut a release: docs/releasing.md
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version to check, e.g. 0.4.0 (blank: the root package.json version)'
+        required: false
+        default: ''
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: Verify version + changelog
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+      - name: Check the version and extract release notes
+        env:
+          VERSION: ${{ github.event_name == 'push' && github.ref_name || inputs.version }}
+        run: node scripts/release-notes.mjs "$VERSION" > "$RUNNER_TEMP/notes.md"
+      - name: Write the notes to the job summary
+        env:
+          DRY_RUN: ${{ github.event_name != 'push' }}
+        run: |
+          if [ "$DRY_RUN" = true ]; then
+            echo '## Release dry run: nothing was published'
+          else
+            echo "## Release notes for $GITHUB_REF_NAME"
+          fi >> "$GITHUB_STEP_SUMMARY"
+          cat "$RUNNER_TEMP/notes.md" >> "$GITHUB_STEP_SUMMARY"
+
+  publish:
+    name: Publish GitHub Release
+    needs: verify
+    # Tag pushes only: a workflow_dispatch dry run never reaches this job.
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+      - name: Create the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          node scripts/release-notes.mjs "$TAG" > "$RUNNER_TEMP/notes.md"
+          gh release create "$TAG" --verify-tag --title "$TAG" --notes-file "$RUNNER_TEMP/notes.md"
