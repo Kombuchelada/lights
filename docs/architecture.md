@@ -51,16 +51,21 @@ serves both co-located and remote cases.
 
 Session lifecycle:
 
-1. Controller: `POST /api/sessions` → `{ sessionId, code, joinUrl, expiresAt }`
-   (code = 6-char Crockford base32; TTL 1 h). The code/QR is displayed.
-2. Controller connects to `/hubs/control`, calls `JoinSession(code, "controller")`.
-3. Client opens (via QR or typed code), calls `JoinSession(code, "client")`.
+1. Controller: `POST /api/sessions` → `{ sessionId, code, joinUrl, expiresAt, controllerToken }`
+   (code = 6-char Crockford base32; TTL 1 h). The code/QR is displayed; the
+   token stays with the controller (kept in its tab's `sessionStorage`).
+2. Controller connects to `/hubs/control`, calls `JoinAsController(code, controllerToken)`.
+3. Client opens (via QR or typed code), calls `JoinSession(code, "client")`. The
+   code alone never grants the controller role.
 4. On client join the server pushes the last known state to the client
    (`ReceiveState`) and notifies the controller (`ClientJoined`) so it can
    re-send a fresh snapshot — a resync-on-join.
 5. Controller `SendState(state)` → server validates/clamps → relays
    `ReceiveState(state)` to the group. Server retains the last state.
-6. **Reconnect:** SignalR auto-reconnect → re-`JoinSession` → re-sync.
+6. **Reconnect:** SignalR auto-reconnect → rejoin (client `JoinSession`,
+   controller `JoinAsController`) → re-sync. A controller page refresh rejoins
+   from `sessionStorage`; a refused rejoin (expired, or the server restarted)
+   returns the controller to idle.
 
 Why **SignalR**: typed hubs, automatic reconnection, transport fallback, and
 connection **groups** that map 1:1 to a session — with a clean path to
@@ -122,8 +127,9 @@ This is **not** a medical device and makes no clinical claims.
 > The canonical, living roadmap is [`roadmap.md`](roadmap.md); the summary below
 > captures the seams this architecture deliberately leaves open.
 
-- **Accounts / auth:** none today — anyone can start a session and possession of
-  the 6-char code is the only gate (see [ADR 0003](adr/0003-remove-auth0.md)).
+- **Accounts / auth:** none today — anyone can start a session; the 6-char code
+  admits the headset client, and only the session's creator holds the
+  controller token (see [ADR 0003](adr/0003-remove-auth0.md), [protocol](protocol.md#controller-token-who-may-drive-the-light)).
   A different approach will replace the removed Auth0 integration when accounts
   are needed. CORS is an env-driven allowlist (`Cors__AllowedOrigins`).
 - **Persistence / profiles / folders:** swap the in-memory session store for

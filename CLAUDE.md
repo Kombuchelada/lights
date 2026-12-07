@@ -100,7 +100,9 @@ Controller "Start session" → 6-char code → client joins by code or `?code=`.
   rAF, honors `prefers-reduced-motion`, works mono + stereo). Verified: server
   27/27, management 10/10, all builds clean. ✅ User-tested on a real device (incl. the sweep).
 - **No accounts/auth (Auth0 removed):** anyone can start a session; the 6-char code
-  is the only gate. Auth0 was built then removed for a different future approach
+  admits the client only — the controller joins with `JoinAsController(code,
+  controllerToken)`, the token returned by `POST /api/sessions` (kept in the
+  controller tab's `sessionStorage`). Auth0 was built then removed for a different future approach
   — see `docs/adr/0003-remove-auth0.md`; don't reintroduce it.
 - **Deferred:** the rest of the SaaS roadmap (persistence/profiles, Stripe,
   scale-out, accounts). Full list in `docs/roadmap.md`.
