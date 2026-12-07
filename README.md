@@ -126,6 +126,9 @@ cd apps/client && npm run build                  # client typecheck + build
 
 CI runs all of these on every push and pull request.
 
+Tests go on the copy of the code that production runs. The story behind that
+rule: [Seven passing tests for code that never ran](https://kombuchelada.github.io/lights/posts/auditing-ai-written-tests/).
+
 ### Demo recording
 
 The demo above is the output of a script, not a screen capture by hand. It

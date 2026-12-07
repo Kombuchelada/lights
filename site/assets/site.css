@@ -345,6 +345,28 @@ code {
   color: var(--muted);
 }
 
+.post-card {
+  max-width: var(--measure);
+}
+
+.card .post-meta {
+  margin-bottom: var(--space-3);
+}
+
+/* The demo recording: 16:9, black like the client it shows. */
+.demo {
+  max-width: 960px;
+}
+
+.demo__video {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  background: #000;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+}
+
 .steps,
 .checklist,
 .link-list {
@@ -389,6 +411,24 @@ code {
 .prose pre code {
   background: none;
   padding: 0;
+}
+
+.prose table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.95rem;
+}
+
+.prose th,
+.prose td {
+  padding: var(--space-2) var(--space-3);
+  border-bottom: 1px solid var(--border);
+  text-align: left;
+}
+
+.prose thead th {
+  color: var(--muted);
+  font-weight: 600;
 }
 
 .post-meta {

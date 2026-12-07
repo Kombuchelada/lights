@@ -86,8 +86,50 @@
       </div>
     </section>
 
-    <!-- DEMO SLOT: reserved for the demo recording (media/demo.mp4 + media/demo.gif).
-         Filled in by the demo ticket; it links nothing until then. -->
+    <section id="demo" class="wrap section" aria-labelledby="demo-title">
+      <h2 id="demo-title">See it run</h2>
+      <figure class="demo">
+        <!-- No autoplay attribute: the script below starts the (muted) video only when
+             the visitor hasn't asked for reduced motion. Without JS it waits for Play. -->
+        <video class="demo__video" controls muted loop playsinline preload="metadata"
+               width="1280" height="720" poster="{{root}}media/demo-poster.png"
+               aria-describedby="demo-caption">
+          <source src="{{root}}media/demo.mp4" type="video/mp4">
+          <p>
+            Your browser can't play this video.
+            <a href="{{root}}media/demo.gif">Watch the demo as a GIF</a> or
+            <a href="{{root}}media/demo.mp4">download the MP4</a>.
+          </p>
+        </video>
+        <figcaption id="demo-caption">
+          The controller (left) drives the client (right, a phone in a headset) in
+          realtime. The client joins by typing the session code. Then the light on the
+          client dims and brightens, shrinks and grows, moves to new positions, and
+          sweeps slowly from side to side, following the controller's sliders. No
+          flicker. Recorded automatically from a local stack
+          (<a href="{{root}}media/demo.gif">GIF</a>,
+          <a href="{{root}}media/demo.mp4">MP4</a>).
+        </figcaption>
+      </figure>
+      <script>
+        (function () {
+          var video = document.querySelector('.demo__video');
+          if (!video || !window.matchMedia) return;
+          var calm = window.matchMedia('(prefers-reduced-motion: reduce)');
+          function sync() {
+            if (calm.matches) {
+              video.pause();
+            } else {
+              video.muted = true;
+              var playing = video.play();
+              if (playing && playing.catch) playing.catch(function () {});
+            }
+          }
+          sync();
+          if (calm.addEventListener) calm.addEventListener('change', sync);
+        })();
+      </script>
+    </section>
 
     <section class="wrap" aria-labelledby="warning-title">
       <div class="callout" role="note">
@@ -181,6 +223,19 @@
         <li>The controller flags rates in the high-risk 15–25 Hz band.</li>
         <li>Safety warnings stay visible in every view of the controller.</li>
       </ul>
+    </section>
+
+    <section id="blog" class="wrap section" aria-labelledby="blog-title">
+      <h2 id="blog-title">From the blog</h2>
+      <article class="card post-card">
+        <h3><a href="{{root}}posts/auditing-ai-written-tests/">Seven passing tests for code that never ran</a></h3>
+        <p class="post-meta"><time datetime="2026-12-07">December 7, 2026</time></p>
+        <p>
+          Lumessa is built by AI agents I direct. A test audit found that the tests for
+          its wavelength-to-color conversion covered a C# copy nothing called, while the
+          TypeScript copy that runs had none. What the agent found, and what changed.
+        </p>
+      </article>
     </section>
 
     <section id="docs" class="wrap section" aria-labelledby="docs-title">
