@@ -11,6 +11,9 @@ const https = cert && key ? { cert: readFileSync(cert), key: readFileSync(key) }
 
 // The headset client and the server run on different dev origins, so proxy the
 // API and the SignalR hub (WebSocket) to the backend's HTTP endpoint.
+// API_PROXY_TARGET overrides it (the e2e lane runs its own server on another port).
+const apiTarget = process.env.API_PROXY_TARGET ?? 'http://localhost:5000';
+
 export default defineConfig({
   resolve: {
     alias: {
@@ -22,8 +25,8 @@ export default defineConfig({
     port: 5173,
     https,
     proxy: {
-      '/api': { target: 'http://localhost:5000', changeOrigin: true },
-      '/hubs': { target: 'http://localhost:5000', changeOrigin: true, ws: true },
+      '/api': { target: apiTarget, changeOrigin: true },
+      '/hubs': { target: apiTarget, changeOrigin: true, ws: true },
     },
   },
 });

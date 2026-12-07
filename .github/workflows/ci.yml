@@ -67,3 +67,41 @@ jobs:
       - name: Unit tests
         run: npm test
       - run: npm run build
+
+  e2e:
+    name: End-to-end smoke (Playwright)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: '10.0.x'
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: |
+            e2e/package-lock.json
+            apps/management/package-lock.json
+            apps/client/package-lock.json
+      - name: Install front-end and e2e dependencies
+        run: |
+          npm ci --prefix apps/management
+          npm ci --prefix apps/client
+          npm ci --prefix e2e
+      - name: Install Chromium
+        working-directory: e2e
+        run: npx playwright install --with-deps chromium
+      # The Playwright config starts the server and both front-ends itself
+      # (never reusing one under CI).
+      - name: Smoke test
+        working-directory: e2e
+        run: npm test
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        with:
+          name: playwright-report
+          path: |
+            e2e/playwright-report/
+            e2e/test-results/
+          retention-days: 7

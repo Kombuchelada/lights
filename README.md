@@ -111,14 +111,21 @@ all need HTTPS), see [`docs/testing.md`](docs/testing.md).
 
 ### Tests
 
-```bash
-dotnet test server/Lumessa.sln                 # server
-cd apps/management && npm test -- --watch=false  # controller unit tests
-cd apps/management && npm run lint:css           # design-token lint
-cd apps/client && npm run build                  # client typecheck + build
-```
+| Suite | What it covers | Run it |
+|---|---|---|
+| Server (xUnit) | Limits, sessions, and the `ControlHub` contracts over real SignalR | `dotnet test server/Lumessa.sln` |
+| Controller (Vitest) | `ControlService` (controller token, rejoin) and the app shell | `cd apps/management && npm test -- --watch=false` |
+| Client (Vitest) | `frameAt` (what each frame shows) and `ClientSession` (join, auto-join, code memory) | `cd apps/client && npm test` |
+| End-to-end (Playwright) | One smoke of controller → server → client: the client canvas follows the controller and the controller sees "✓ Rendered" | `cd e2e && npm ci && npx playwright install chromium && npm test` |
 
-CI runs all of these on every push and pull request.
+The end-to-end run starts its own server and both front-ends on ports 5100, 4300
+and 5273, so it never touches a dev stack on the default ports; set
+`E2E_SERVER_PORT`, `E2E_CONTROLLER_PORT` or `E2E_CLIENT_PORT` to move them. It
+needs `npm ci` in `apps/management` and `apps/client` first.
+
+Alongside the suites, `cd apps/management && npm run lint:css` checks the design
+tokens, and `npm run build` in each app typechecks and builds it. CI runs all of
+these on every push and pull request.
 
 ## Deployment
 
