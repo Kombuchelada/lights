@@ -51,7 +51,7 @@ jobs:
         run: npm run build
 
   client:
-    name: Client (typecheck + build)
+    name: Client (test + typecheck + build)
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -64,4 +64,6 @@ jobs:
           cache: npm
           cache-dependency-path: apps/client/package-lock.json
       - run: npm ci
+      - name: Unit tests
+        run: npm test
       - run: npm run build

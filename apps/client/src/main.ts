@@ -1,6 +1,7 @@
 import './styles.css';
-import { ClientConnection, type ConnectionStatus } from './connection';
+import type { ConnectionStatus } from './connection';
 import { Renderer } from './renderer';
+import { ClientSession } from './session';
 import { QrScanner, codeFromScan } from './scanner';
 import type { LightState } from '@lumessa/protocol';
 
@@ -29,33 +30,6 @@ const renderer = new Renderer(canvas);
 let flickerConsent = false;
 let consentAsked = false;
 let connStatus: ConnectionStatus = 'idle';
-
-/** The last session code we connected with, so a page refresh can re-attempt it. */
-const LAST_CODE_KEY = 'lumessa:lastCode';
-
-function rememberCode(code: string): void {
-  try {
-    sessionStorage.setItem(LAST_CODE_KEY, code);
-  } catch {
-    /* storage may be unavailable (private mode) — refresh just won't auto-rejoin */
-  }
-}
-
-function forgetCode(): void {
-  try {
-    sessionStorage.removeItem(LAST_CODE_KEY);
-  } catch {
-    /* ignore */
-  }
-}
-
-function rememberedCode(): string | null {
-  try {
-    return sessionStorage.getItem(LAST_CODE_KEY);
-  } catch {
-    return null;
-  }
-}
 
 /** Bring back the join overlay (e.g. when the controller or session drops). */
 function showJoinOverlay(message?: string): void {
@@ -89,11 +63,11 @@ function maybePromptConsent(state: LightState): void {
   }
 }
 
-const connection = new ClientConnection(apiBase, {
+const session = new ClientSession(apiBase, {
   onState: (state) => {
     renderer.setState(state);
     maybePromptConsent(state);
-    connection.ackRendered(state.ts); // echo-back: confirm the frame reached the headset
+    session.ackRendered(state.ts); // echo-back: confirm the frame reached the headset
   },
   onStatus: (status, detail) => {
     connStatus = status;
@@ -103,26 +77,16 @@ const connection = new ClientConnection(apiBase, {
   // The controller leaving leaves the client on a now-static frame with no UI;
   // surface the join screen so it can rejoin or enter a new code (not stuck).
   onControllerLeft: () => showJoinOverlay('Controller disconnected. Enter a code or scan to rejoin.'),
-  onSessionEnded: (reason) => {
-    forgetCode(); // the session is gone — a refresh shouldn't try to rejoin it
-    showJoinOverlay(`Session ended: ${reason}`);
+  onSessionEnded: (reason) => showJoinOverlay(`Session ended: ${reason}`),
+  onJoining: (code) => {
+    codeInput.value = code;
   },
+  onJoinFailed: (message) => setStatus(`Could not join: ${message}`),
 });
-
-async function connect(code: string): Promise<void> {
-  const normalized = code.trim().toUpperCase();
-  if (!normalized) return;
-  try {
-    await connection.join(normalized);
-    rememberCode(normalized); // so a page refresh re-attempts this session
-  } catch (err) {
-    setStatus(`Could not join: ${(err as Error)?.message ?? 'unknown error'}`);
-  }
-}
 
 form.addEventListener('submit', (event) => {
   event.preventDefault();
-  void connect(codeInput.value);
+  void session.connect(codeInput.value);
 });
 
 // --- QR scanning -----------------------------------------------------------
@@ -143,8 +107,7 @@ async function startScan(): Promise<void> {
     const code = codeFromScan(payload);
     closeScanner();
     if (code) {
-      codeInput.value = code.trim().toUpperCase();
-      void connect(code);
+      void session.connect(code);
     } else {
       setStatus('That QR code did not contain a session code.');
     }
@@ -225,14 +188,9 @@ canvas.addEventListener('click', () => {
   void requestWakeLock();
 });
 
-// Auto-join on load: a `?code=` URL (e.g. from a scanned QR) wins; otherwise fall
-// back to the last code we connected with, so a page refresh reconnects.
-const urlCode = new URLSearchParams(window.location.search).get('code');
-const resumeCode = urlCode ?? rememberedCode();
-if (resumeCode) {
-  codeInput.value = resumeCode.toUpperCase();
-  void connect(resumeCode);
-}
+// Auto-join on load: a `?code=` URL (e.g. from a scanned QR) wins; otherwise
+// the last code we joined, so a page refresh reconnects.
+void session.autoJoin();
 
 // Register the service worker for PWA install/offline (no-op on insecure origins).
 if ('serviceWorker' in navigator) {
