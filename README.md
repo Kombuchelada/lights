@@ -121,7 +121,9 @@ all need HTTPS), see [`docs/testing.md`](docs/testing.md).
 The end-to-end run starts its own server and both front-ends on ports 5100, 4300
 and 5273, so it never touches a dev stack on the default ports; set
 `E2E_SERVER_PORT`, `E2E_CONTROLLER_PORT` or `E2E_CLIENT_PORT` to move them. It
-needs `npm ci` in `apps/management` and `apps/client` first.
+needs `npm ci` in `apps/management` and `apps/client` first. If those ports are
+already taken the run fails rather than test someone else's servers; set
+`E2E_REUSE=1` to reuse servers you started yourself.
 
 Alongside the suites, `cd apps/management && npm run lint:css` checks the design
 tokens, and `npm run build` in each app typechecks and builds it. CI runs all of

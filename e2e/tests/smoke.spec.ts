@@ -33,8 +33,10 @@ test('controller drives the client light through the server, and sees it rendere
   const controller = await (await browser.newContext()).newPage();
   await controller.goto(controllerUrl);
   await controller.getByRole('button', { name: 'Start session' }).click();
-  const code = (await controller.locator('.badge-code').textContent())!.trim();
-  expect(code).toMatch(/^[A-Z0-9]{6}$/);
+  // The session badge reads "Client Waiting <code>".
+  const badge = controller.getByTitle('Session details');
+  await expect(badge).toHaveText(/\b[A-Z0-9]{6}$/);
+  const code = (await badge.textContent())!.trim().slice(-6);
 
   const client = await (await browser.newContext()).newPage();
   await client.goto(`${clientUrl}/?code=${code}`);

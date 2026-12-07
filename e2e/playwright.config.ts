@@ -12,7 +12,9 @@ const serverUrl = `http://localhost:${serverPort}`;
 const controllerUrl = `http://localhost:${controllerPort}`;
 const clientUrl = `http://localhost:${clientPort}`;
 const proxyEnv = { API_PROXY_TARGET: serverUrl };
-const reuseExistingServer = !process.env.CI;
+// Start fresh by default: anything already on these ports may be another
+// worktree's stack. E2E_REUSE=1 reuses running servers (faster local reruns).
+const reuseExistingServer = process.env.E2E_REUSE === '1';
 
 export default defineConfig({
   testDir: './tests',
