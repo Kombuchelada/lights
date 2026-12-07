@@ -20,8 +20,9 @@ sanitized copy, both live and when it joins or rejoins. `Sanitize` builds a new
 
 - every number is clamped to its limit (flicker and A/B to 0–60 Hz, sweep to
   0–5 Hz, geometry to 0..1, and so on); non-finite values fall back to the minimum;
-- enums are normalised (`source` → `rgb` unless `wavelength`, unknown `mode` →
-  `mono`, sweep `axis` → `x` unless `y`); eye masks are cut to 13 bits;
+- enums are normalized (`source` → `rgb` unless `wavelength`, unknown `mode` →
+  `mono`, sweep `axis` → `x` unless `y`); eye masks are clamped to
+  `0..0x1fff`, so an oversized mask becomes all 13 dots, not its low bits;
 - `v` is stamped with the current version (2);
 - fields the C# DTO doesn't know are dropped, because the server relays its own
   record, not the caller's JSON.
@@ -36,13 +37,14 @@ server's copy is the one that decides.
 - Renderers can trust what they get. Out-of-range or malformed values are clamped,
   not rejected, so a slider overshoot never drops a frame.
 - The rules live twice, in C# and TypeScript, kept in step by hand. Both run in
-  production. If they drift, the controller's preview and the headset disagree.
+  production. If they drift, the controller's preview and the client disagree.
   The C# copy is covered by `ProtocolLimitsTests`; the TypeScript copy has no
   tests of its own.
 - A new `LightState` field does nothing until it is added to the C# DTO and to
   `Sanitize`: the server strips it silently.
-- The server can clamp a flicker rate but can't see whether the viewer agreed to
-  flashing. That gate is on the client ([ADR 0009](0009-photosensitivity-consent-gate.md)).
+- The server can clamp a flicker rate but can't see whether the person at the
+  client agreed to flashing. That gate is on the client
+  ([ADR 0009](0009-photosensitivity-consent-gate.md)).
 
 ## Alternatives rejected
 
@@ -50,7 +52,7 @@ server's copy is the one that decides.
   value, and the stored `LastState` replayed to a joining client could be junk.
 - **Validate only in the client renderer.** Every renderer would have to defend
   itself, and the server would store and replay states it never checked.
-- **Reject invalid states with an error.** A rejected frame leaves the headset on
+- **Reject invalid states with an error.** A rejected frame leaves the client on
   the previous state while the controller shows the new one; clamping keeps them
   tracking each other.
 

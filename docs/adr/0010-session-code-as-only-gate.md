@@ -4,7 +4,7 @@
 
 ## Context
 
-A session pairs one controller with one headset. The headset joins by scanning a
+A session pairs one controller with one client. The client joins by scanning a
 QR code or by typing a code, which also covers remote use: the clinician reads
 the code aloud. Clinician accounts through Auth0 were built and then removed
 ([ADR 0003](0003-remove-auth0.md)), so nothing but the code identifies who may
@@ -30,7 +30,7 @@ Possession of the session code is the whole access check, for both roles.
 - Starting and joining a session takes no sign-up, which suits a prototype
   used in person or over a call.
 - Anyone who learns a live code can drive the light, including flicker. On the
-  headset, the consent gate is the backstop against an unexpected flash
+  client, the consent gate is the backstop against an unexpected flash
   ([ADR 0009](0009-photosensitivity-consent-gate.md)).
 - A second caller can take the controller role from the clinician. The server
   doesn't rate-limit join attempts or code lookups. Issue

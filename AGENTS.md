@@ -15,7 +15,8 @@ working light-control prototype. Domain vocabulary: `CONTEXT.md`.
 - Public repo, **all rights reserved** (`LICENSE`); `SECURITY.md` routes reports to private advisories.
 
 ## Setup
-Node ≥ 22 and the .NET 10 SDK. From the repo root:
+Node ≥ 22 (CI + Dockerfiles run Node 24; Node 20 is EOL) and the .NET 10 SDK.
+From the repo root:
 ```
 npm ci --prefix apps/management
 npm ci --prefix apps/client
@@ -64,7 +65,6 @@ cd apps/client && npm run build                    # client typecheck + build
   auto-shows when the controller or session drops (`onControllerLeft`/`onSessionEnded`).
 - **Controller icons** are inline SVG via `<app-icon name="…">` (`src/app/icon.ts`) —
   add a path there; don't use emoji (they render inconsistently per platform).
-- **Node ≥ 22** (CI + Dockerfiles run Node 24; Node 20 is EOL).
 - `pkill -f "Lumessa.Api"` self-matches the shell if the pattern is in the script — kill by port (`fuser -k 5000/tcp`) instead.
 
 ## Conventions
@@ -83,6 +83,12 @@ cd apps/client && npm run build                    # client typecheck + build
   The client PWA is out of scope — it's a thin single-tool renderer.
 
 ## Status
+- **Current suites (2026-12-07):** server 18/18
+  (`dotnet test server/Lumessa.sln`), management 9/9 (`npm test -- --watch=false`). The per-phase counts below are
+  what each phase verified at the time; the test audit
+  ([PR #22](https://github.com/Kombuchelada/lights/pull/22)) and the Auth0
+  removal ([PR #23](https://github.com/Kombuchelada/lights/pull/23)) later
+  dropped tests.
 - ✅ **M0** scaffold + docs + protocol. ✅ **M1** realtime core. ✅ **Phase-1
   control surface (M2–M6):** client renderer/PWA; controller RGB sliders + channel
   lock, wavelength (nm) picker, brightness/size, X/Y position, flicker + high-risk

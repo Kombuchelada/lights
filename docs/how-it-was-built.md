@@ -58,8 +58,8 @@ Guardrails in the code catch what a review might miss. The server sanitizes ever
 state it stores or relays, whatever the controller sent. Stylelint enforces the
 controller's design tokens
 ([ADR 0002](adr/0002-css-design-system-over-framework.md)), and a pre-commit
-hook fixes formatting before it reaches CI. A SessionStart hook fast-forwards
-each new agent session's branch to `main`, so no session starts from stale code
+hook fixes formatting before it reaches CI. In web agent sessions, a SessionStart
+hook fast-forwards the session's branch to `main`, so none starts from stale code
 ([`8b0acc1`](https://github.com/Kombuchelada/lights/commit/8b0acc1)).
 
 For anything bigger than a small fix, I use a tasking workflow I keep in my
@@ -163,7 +163,7 @@ above:
 
 | Issue | What it asks for | PR |
 |---|---|---|
-| [#25](https://github.com/Kombuchelada/lights/issues/25) | Hub, client and end-to-end tests; only the session's creator can take the controller role | not opened yet |
+| [#25](https://github.com/Kombuchelada/lights/issues/25) | Hub, client and end-to-end tests; only the session's creator can take the controller role | [#44](https://github.com/Kombuchelada/lights/pull/44) |
 | [#26](https://github.com/Kombuchelada/lights/issues/26) | Lint and format checks in CI, deploys that wait for green CI, versioned releases | [#42](https://github.com/Kombuchelada/lights/pull/42) |
 | [#27](https://github.com/Kombuchelada/lights/issues/27) | Design records (ADRs 0004–0010), this page, `AGENTS.md` | [#43](https://github.com/Kombuchelada/lights/pull/43) |
 | [#28](https://github.com/Kombuchelada/lights/issues/28) | A GitHub Pages site, a blog post, an automatically recorded demo GIF | not opened yet |

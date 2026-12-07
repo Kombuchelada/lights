@@ -5,7 +5,7 @@
 ## Context
 
 The clinician watches a live preview on the controller, but the preview is drawn
-from the controller's own state. Nothing showed that the headset had received
+from the controller's own state. Nothing showed that the client had received
 the same thing, or how long that took. Sending a state only proves the server
 accepted it.
 
@@ -29,12 +29,12 @@ and calls `AckState(ts)`. The server relays that to the controller as
 
 ## Consequences
 
-- The clinician sees delivery to the headset and its latency, not just a local
+- The clinician sees delivery to the client and its latency, not just a local
   preview.
 - "Rendered" means the client accepted the state for drawing. The canvas paints
-  on the next animation frame, and if the viewer declined flashing
-  ([ADR 0009](0009-photosensitivity-consent-gate.md)) the client still acks while
-  holding the light steady. A confirmation isn't proof the flash is visible.
+  on the next animation frame, and if the person at the client declined
+  flashing ([ADR 0009](0009-photosensitivity-consent-gate.md)) the client still
+  acks while holding the light steady. A confirmation isn't proof the flash is visible.
 - The server doesn't check the ack's sender's role; any connection that joined
   the session can ack.
 
@@ -42,7 +42,7 @@ and calls `AckState(ts)`. The server relays that to the controller as
 
 - **Use the `SendState` invocation's completion.** It resolves when the server
   method returns, which says nothing about the client.
-- **Ack every state.** Up to 20 acks a second per headset, for no more
+- **Ack every state.** Up to 20 acks a second per client, for no more
   information than the newest one gives, because each state replaces the last
   ([ADR 0005](0005-declarative-state-client-timed-stimuli.md)).
 - **Measure latency on the server or with synced clocks.** Clock sync between

@@ -7,7 +7,7 @@
 Phase 2 added six top-level fields to `LightState` (render `mode`, `left` and
 `right` eye targeting, `aperture`, `eyeDistance`, `background`), and Phase 3
 added `sweep`. The three services deploy together from `main`, but the parts
-don't update in lockstep in use: a headset tab opened before a deploy keeps
+don't update in lockstep in use: a client tab opened before a deploy keeps
 running the old client bundle until it reloads.
 
 ## Decision
@@ -38,7 +38,7 @@ to choose behavior; it is informational today.
 
 ## Alternatives rejected
 
-- **Bump the version on every change and reject mismatches.** A stale headset
+- **Bump the version on every change and reject mismatches.** A stale client
   tab would refuse the session instead of showing the parts it understands.
 - **Version per field or per message type.** More machinery than one
   monotonically growing state needs while every change has been additive.

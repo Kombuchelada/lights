@@ -170,7 +170,7 @@ from the history, including tests that covered code production never ran.
 | [0006](docs/adr/0006-additive-protocol-versioning.md) | Grow the protocol additively; v2 is a superset of v1 |
 | [0007](docs/adr/0007-dual-pane-stereo-clock-grid.md) | Dual-pane stereo render with clock-grid targeting |
 | [0008](docs/adr/0008-echo-back-delivery-confirmation.md) | Echo-back: the client confirms each state it renders |
-| [0009](docs/adr/0009-photosensitivity-consent-gate.md) | Gate every flash behind consent on the headset |
+| [0009](docs/adr/0009-photosensitivity-consent-gate.md) | Gate every flash behind consent on the client |
 | [0010](docs/adr/0010-session-code-as-only-gate.md) | The session code is the only gate |
 
 ## Security

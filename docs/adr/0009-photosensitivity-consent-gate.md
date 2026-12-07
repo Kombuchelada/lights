@@ -1,4 +1,4 @@
-# 0009 — Gate every flash behind consent on the headset
+# 0009 — Gate every flash behind consent on the client
 
 **Status:** accepted (2026-05-29; recorded 2026-12-07)
 
@@ -33,15 +33,15 @@ shows the rate with an alert icon in its header.
 
 ## Consequences
 
-- Holding the session code is not enough to flash the headset; the person
-  wearing it has to agree on the device. That matters because the code is the
+- Holding the session code is not enough to flash the client; the person at
+  the client has to agree on that device. That matters because the code is the
   only gate on the controller role
   ([ADR 0010](0010-session-code-as-only-gate.md)).
-- The controller can't tell whether the viewer consented. Echo-back still
-  reports "rendered" for a steady fallback
+- The controller can't tell whether the person at the client consented.
+  Echo-back still reports "rendered" for a steady fallback
   ([ADR 0008](0008-echo-back-delivery-confirmation.md)).
-- After **Keep steady**, the session doesn't ask again; the viewer reloads the
-  page to change their answer.
+- After **Keep steady**, the session doesn't ask again; the person at the
+  client reloads the page to change their answer.
 - Known gap: `prefers-reduced-motion` affects only the sweep. Flicker and the
   A/B background are gated by consent alone, and the client's warning doesn't
   call out the 15–25 Hz band (the controller does). `protocol.md`,
@@ -52,10 +52,11 @@ shows the rate with an alert icon in its header.
 
 - **A warning on the controller only.** The clinician isn't the one at risk, and
   anyone with the code can drive the controller role.
-- **Consent once, remembered across sessions.** A headset can be passed between
-  people; a fresh page load asks again.
+- **Consent once, remembered across sessions.** A client device can be passed
+  between people; a fresh page load asks again.
 - **Refuse flicker on the server.** Flicker is a supported stimulus; the server
-  bounds the rate, and the decision to see it belongs to the viewer.
+  bounds the rate, and the decision to see it belongs to the person at the
+  client.
 
 ## Sources
 

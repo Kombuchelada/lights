@@ -5,7 +5,7 @@
 ## Context
 
 Several parts of the stimulus change over time: flicker (up to 60 Hz), the A/B
-background (up to 60 Hz) and the `KITT` sweep (up to 5 Hz). The headset phone
+background (up to 60 Hz) and the `KITT` sweep (up to 5 Hz). The client phone
 reaches the server over Wi-Fi or mobile data through Railway, so message
 delivery has jitter, and connections drop and come back.
 
@@ -35,7 +35,7 @@ per-flash or per-frame message.
   by the stimulus rate.
 - Resync is one message. A reconnecting or late-joining client is correct as
   soon as it gets the latest snapshot.
-- The controller doesn't know the phase of the flashes on the headset; it knows
+- The controller doesn't know the phase of the flashes on the client; it knows
   the rate it asked for.
 - Rates are limited by the display. The loop toggles at most once per animation
   frame, and only on frame boundaries, so a rate near or above half the screen's

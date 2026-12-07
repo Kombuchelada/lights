@@ -29,8 +29,10 @@ dots per eye, and a way for the clinician to place them quickly mid-session.
 
 ## Consequences
 
-- Targeting stays small on the wire and simple to sanitize: masking with
-  `0x1fff` is the whole check for positions.
+- Targeting stays small on the wire and simple to sanitize: clamping to
+  `0..0x1fff` is the whole check for positions (an oversized mask such as
+  `0x2001` becomes `0x1fff`, all 13 dots, rather than having its high bits
+  dropped).
 - Placement is limited to the 13 cells plus rotation and ring size. A dot
   anywhere else needs a protocol change.
 - A new stereo mode that only sets existing fields is a controller change; the
