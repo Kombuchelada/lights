@@ -15,7 +15,16 @@
 //     a slow sweep. No flicker, no A/B background, nothing flashing > 3x/s.
 
 import { spawn, spawnSync } from 'node:child_process';
-import { copyFileSync, existsSync, mkdirSync, mkdtempSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import {
+  copyFileSync,
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  renameSync,
+  rmSync,
+  statSync,
+  writeFileSync,
+} from 'node:fs';
 import { createServer } from 'node:net';
 import { constants, tmpdir } from 'node:os';
 import { basename, dirname, join, resolve } from 'node:path';
@@ -245,7 +254,8 @@ async function pickPorts() {
   for (const role of ['server', 'controller', 'client']) {
     let port = cfg.ports[role];
     if (port !== undefined) {
-      if (!(await portIsFree(port))) fail(`--${role}-port ${port} is in use; this script never reuses a running server.`);
+      if (!(await portIsFree(port)))
+        fail(`--${role}-port ${port} is in use; this script never reuses a running server.`);
     } else {
       do port = await freePort();
       while (taken.has(port));
@@ -273,12 +283,22 @@ async function waitForHttp(proc, url, timeoutMs) {
 }
 
 function ffmpeg(args) {
-  const r = spawnSync('ffmpeg', ['-hide_banner', '-loglevel', 'error', '-y', ...args], { stdio: 'inherit' });
+  const r = spawnSync('ffmpeg', ['-hide_banner', '-loglevel', 'error', '-y', ...args], {
+    stdio: 'inherit',
+  });
   if (r.status !== 0) throw new Error(`ffmpeg failed: ffmpeg ${args.join(' ')}`);
 }
 
 const probeSeconds = (file) => {
-  const r = spawnSync('ffprobe', ['-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', file]);
+  const r = spawnSync('ffprobe', [
+    '-v',
+    'error',
+    '-show_entries',
+    'format=duration',
+    '-of',
+    'csv=p=0',
+    file,
+  ]);
   return Number(r.stdout?.toString().trim());
 };
 
@@ -287,16 +307,21 @@ const probeSeconds = (file) => {
 async function startStack(ports) {
   const url = (port) => `http://${HOST}:${port}`;
 
-  const server = start('server', 'dotnet', ['run', '--project', 'Lumessa.Api', '--no-launch-profile'], {
-    cwd: join(REPO, 'server'),
-    env: {
-      ASPNETCORE_URLS: url(ports.server),
-      ASPNETCORE_ENVIRONMENT: 'Development',
-      // The join URL/QR the controller shows points at this run's client.
-      Client__BaseUrl: url(ports.client),
-      Cors__AllowedOrigins: `${url(ports.controller)} ${url(ports.client)}`,
+  const server = start(
+    'server',
+    'dotnet',
+    ['run', '--project', 'Lumessa.Api', '--no-launch-profile'],
+    {
+      cwd: join(REPO, 'server'),
+      env: {
+        ASPNETCORE_URLS: url(ports.server),
+        ASPNETCORE_ENVIRONMENT: 'Development',
+        // The join URL/QR the controller shows points at this run's client.
+        Client__BaseUrl: url(ports.client),
+        Cors__AllowedOrigins: `${url(ports.controller)} ${url(ports.client)}`,
+      },
     },
-  });
+  );
 
   // The apps' dev proxies target :5000; point this run's copies at our server instead.
   const proxy = {
@@ -311,9 +336,12 @@ async function startStack(ports) {
     [
       join(REPO, 'apps/management/node_modules/@angular/cli/bin/ng.js'),
       'serve',
-      '--host', HOST,
-      '--port', String(ports.controller),
-      '--proxy-config', proxyFile,
+      '--host',
+      HOST,
+      '--port',
+      String(ports.controller),
+      '--proxy-config',
+      proxyFile,
       '--no-open',
       '--no-hmr',
     ],
@@ -336,9 +364,12 @@ async function startStack(ports) {
     process.execPath,
     [
       join(REPO, 'apps/client/node_modules/vite/bin/vite.js'),
-      '--config', viteConfig,
-      '--host', HOST,
-      '--port', String(ports.client),
+      '--config',
+      viteConfig,
+      '--host',
+      HOST,
+      '--port',
+      String(ports.client),
       '--strictPort',
     ],
     { cwd: join(REPO, 'apps/client') },
@@ -348,8 +379,13 @@ async function startStack(ports) {
   await waitForHttp(client, `${url(ports.client)}/`, 60_000);
   await waitForHttp(controller, `${url(ports.controller)}/`, 180_000);
   // Through each front end's proxy, so a wrong proxy fails here, not mid-recording.
-  for (const [proc, port] of [[controller, ports.controller], [client, ports.client]]) {
-    const res = await fetch(`${url(port)}/hubs/control/negotiate?negotiateVersion=1`, { method: 'POST' });
+  for (const [proc, port] of [
+    [controller, ports.controller],
+    [client, ports.client],
+  ]) {
+    const res = await fetch(`${url(port)}/hubs/control/negotiate?negotiateVersion=1`, {
+      method: 'POST',
+    });
     if (!res.ok) throw new Error(`${proc.name} proxy to the server failed: HTTP ${res.status}`);
   }
   return { controller: url(ports.controller), client: url(ports.client) };
@@ -414,7 +450,8 @@ async function record(urls) {
   const allowed = new Set([new URL(urls.controller).host, new URL(urls.client).host]);
   await context.route('**/*', (route) => {
     const u = new URL(route.request().url());
-    if (u.protocol === 'data:' || u.protocol === 'blob:' || allowed.has(u.host)) return route.continue();
+    if (u.protocol === 'data:' || u.protocol === 'blob:' || allowed.has(u.host))
+      return route.continue();
     console.warn(`record: blocked off-stack request ${u.href}`);
     return route.abort();
   });
@@ -543,7 +580,11 @@ async function record(urls) {
   await rate.fill(String(cfg.sweepHz));
   await sleep(cfg.sweepSeconds * 1000);
   await ctl.getByRole('button', { name: 'Stop', exact: true }).click();
-  await say(STEPS.length, 'Every change, live on the client', 'Lumessa · realtime light-stimulus control');
+  await say(
+    STEPS.length,
+    'Every change, live on the client',
+    'Lumessa · realtime light-stimulus control',
+  );
   await pause(2500);
 
   const t1 = (Date.now() - videoStart) / 1000;
@@ -572,8 +613,18 @@ function encode({ raw, t0, t1 }) {
   ffmpeg([
     ...trim,
     '-an',
-    '-c:v', 'libx264', '-preset', 'slow', '-crf', String(cfg.mp4Crf),
-    '-pix_fmt', 'yuv420p', '-r', '25', '-movflags', '+faststart',
+    '-c:v',
+    'libx264',
+    '-preset',
+    'slow',
+    '-crf',
+    String(cfg.mp4Crf),
+    '-pix_fmt',
+    'yuv420p',
+    '-r',
+    '25',
+    '-movflags',
+    '+faststart',
     mp4,
   ]);
 
@@ -581,14 +632,20 @@ function encode({ raw, t0, t1 }) {
   const scale = `fps=${cfg.gifFps},scale=${cfg.gifWidth}:-1:flags=lanczos`;
   ffmpeg(['-i', mp4, '-vf', `${scale},palettegen=max_colors=128:stats_mode=diff`, palette]);
   ffmpeg([
-    '-i', mp4, '-i', palette,
-    '-lavfi', `${scale}[v];[v][1:v]paletteuse=dither=bayer:bayer_scale=4:diff_mode=rectangle`,
-    '-loop', '0',
+    '-i',
+    mp4,
+    '-i',
+    palette,
+    '-lavfi',
+    `${scale}[v];[v][1:v]paletteuse=dither=bayer:bayer_scale=4:diff_mode=rectangle`,
+    '-loop',
+    '0',
     gif,
   ]);
 
   const duration = probeSeconds(mp4);
-  if (!(duration > 0)) throw new Error(`ffprobe could not read the encoded MP4's duration (${mp4})`);
+  if (!(duration > 0))
+    throw new Error(`ffprobe could not read the encoded MP4's duration (${mp4})`);
   const at = cfg.posterAt ?? duration * (2 / 3);
   ffmpeg(['-ss', at.toFixed(2), '-i', mp4, '-frames:v', '1', poster]);
 
@@ -620,7 +677,9 @@ let exitCode = 0;
 try {
   const ports = await pickPorts();
   tmp = mkdtempSync(join(tmpdir(), 'lumessa-demo-'));
-  console.log(`record: starting the local stack (server :${ports.server}, controller :${ports.controller}, client :${ports.client})…`);
+  console.log(
+    `record: starting the local stack (server :${ports.server}, controller :${ports.controller}, client :${ports.client})…`,
+  );
   const urls = await startStack(ports);
   console.log('record: recording…');
   const capture = await record(urls);

@@ -24,22 +24,22 @@ via `var(--…)`**; they should not hardcode raw values where a token exists.
 
 ### Color (themed)
 
-| Token | Role |
-| --- | --- |
-| `--bg` | Page background |
-| `--panel`, `--panel-2` | Card / raised surfaces |
-| `--text`, `--muted` | Primary / secondary text |
-| `--accent` | Accent for text, links, borders on dark bg |
-| `--accent-fill` | Accent for *filled* surfaces (buttons) — darker, so white text hits WCAG AA |
-| `--on-accent` | Text/icons rendered over `--accent-fill` (white) |
-| `--border` | Hairlines, card borders |
-| `--ok`, `--warn`, `--danger` | Status / safety semantics |
-| `--chan-r`, `--chan-g`, `--chan-b` | RGB channel indicators — absolute, identical in both themes |
+| Token                              | Role                                                                        |
+| ---------------------------------- | --------------------------------------------------------------------------- |
+| `--bg`                             | Page background                                                             |
+| `--panel`, `--panel-2`             | Card / raised surfaces                                                      |
+| `--text`, `--muted`                | Primary / secondary text                                                    |
+| `--accent`                         | Accent for text, links, borders on dark bg                                  |
+| `--accent-fill`                    | Accent for _filled_ surfaces (buttons) — darker, so white text hits WCAG AA |
+| `--on-accent`                      | Text/icons rendered over `--accent-fill` (white)                            |
+| `--border`                         | Hairlines, card borders                                                     |
+| `--ok`, `--warn`, `--danger`       | Status / safety semantics                                                   |
+| `--chan-r`, `--chan-g`, `--chan-b` | RGB channel indicators — absolute, identical in both themes                 |
 
 ### Spacing (4px base)
 
 Use for `padding`, `margin`, `gap`. Fixed control dimensions (button/swatch
-sizes, the preview height) stay literal — those are *sizing*, not layout rhythm.
+sizes, the preview height) stay literal — those are _sizing_, not layout rhythm.
 
 `--space-1` 4px · `--space-2` 8px · `--space-3` 12px · `--space-4` 16px ·
 `--space-5` 20px · `--space-6` 24px · `--space-8` 32px
@@ -66,9 +66,10 @@ npm run lint:css        # check
 npm run lint:css:fix    # auto-fix the standard-config cosmetic rules
 ```
 
-CI runs `lint:css` in the `build-frontends` job. Like the rest of the CI gate,
-it is **non-blocking** for the Railway deploy — it makes drift visible, it does
-not gate the release.
+CI runs `lint:css` in the `management` job ("Controller (lint + test + build)").
+Like the rest of CI it gates the deploy: with Railway's **Wait for CI** on, a red
+run skips that commit's deploy
+([deployment.md](deployment.md#deploys-wait-for-green-ci)).
 
 ### Phased rollout
 

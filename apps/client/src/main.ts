@@ -102,7 +102,8 @@ const connection = new ClientConnection(apiBase, {
   },
   // The controller leaving leaves the client on a now-static frame with no UI;
   // surface the join screen so it can rejoin or enter a new code (not stuck).
-  onControllerLeft: () => showJoinOverlay('Controller disconnected. Enter a code or scan to rejoin.'),
+  onControllerLeft: () =>
+    showJoinOverlay('Controller disconnected. Enter a code or scan to rejoin.'),
   onSessionEnded: (reason) => {
     forgetCode(); // the session is gone — a refresh shouldn't try to rejoin it
     showJoinOverlay(`Session ended: ${reason}`);
@@ -150,9 +151,10 @@ async function startScan(): Promise<void> {
     }
   } catch (err) {
     closeScanner();
-    const message = (err as Error)?.name === 'NotAllowedError'
-      ? 'Camera permission was denied. Enter the code instead.'
-      : `Could not scan: ${(err as Error)?.message ?? 'unknown error'}`;
+    const message =
+      (err as Error)?.name === 'NotAllowedError'
+        ? 'Camera permission was denied. Enter the code instead.'
+        : `Could not scan: ${(err as Error)?.message ?? 'unknown error'}`;
     setStatus(message);
   }
 }

@@ -12,7 +12,17 @@
 // - Copies the shared media from docs/images/ into _site/media/, only the files that
 //   exist, so the build works before the demo recording lands.
 // - Wipes outDir first, so it refuses an outDir that is site/, inside it, or holds it.
-import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, realpathSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import {
+  cpSync,
+  existsSync,
+  mkdirSync,
+  readFileSync,
+  readdirSync,
+  realpathSync,
+  rmSync,
+  statSync,
+  writeFileSync,
+} from 'node:fs';
 import { dirname, isAbsolute, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -26,7 +36,10 @@ const BASE_PATH = '/lights/';
 const MEDIA = ['social-preview.png', 'demo.gif', 'demo.mp4', 'demo-poster.png'];
 
 const include = Object.fromEntries(
-  ['header', 'footer'].map((name) => [name, readFileSync(join(partials, `${name}.html`), 'utf8').trimEnd()]),
+  ['header', 'footer'].map((name) => [
+    name,
+    readFileSync(join(partials, `${name}.html`), 'utf8').trimEnd(),
+  ]),
 );
 
 function walk(dir) {
@@ -59,7 +72,9 @@ function realish(path) {
 }
 const realOut = realish(out);
 if (within(src, realOut) || within(realOut, src)) {
-  console.error(`build-site: refusing to use ${out} as the output dir: wiping it would delete site/.`);
+  console.error(
+    `build-site: refusing to use ${out} as the output dir: wiping it would delete site/.`,
+  );
   process.exit(2);
 }
 
@@ -90,4 +105,6 @@ const media = MEDIA.filter((name) => existsSync(join(repo, 'docs/images', name))
 if (media.length) mkdirSync(join(out, 'media'), { recursive: true });
 for (const name of media) cpSync(join(repo, 'docs/images', name), join(out, 'media', name));
 
-console.log(`built ${relative(repo, out) || out}: ${pages} page(s); media: ${media.join(', ') || 'none'}`);
+console.log(
+  `built ${relative(repo, out) || out}: ${pages} page(s); media: ${media.join(', ') || 'none'}`,
+);

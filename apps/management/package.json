@@ -8,7 +8,8 @@
     "watch": "ng build --watch --configuration development",
     "test": "ng test",
     "lint:css": "stylelint \"src/**/*.scss\"",
-    "lint:css:fix": "stylelint \"src/**/*.scss\" --fix"
+    "lint:css:fix": "stylelint \"src/**/*.scss\" --fix",
+    "lint": "eslint ."
   },
   "private": true,
   "license": "UNLICENSED",
@@ -29,14 +30,17 @@
     "@angular/build": "^21.2.13",
     "@angular/cli": "^21.2.13",
     "@angular/compiler-cli": "^21.2.0",
+    "@eslint/js": "^10.0.1",
     "@types/qrcode": "^1.5.6",
+    "angular-eslint": "^21.4.0",
+    "eslint": "^10.16.0",
     "jsdom": "^28.0.0",
     "postcss-scss": "^4.0.9",
-    "prettier": "^3.8.1",
     "stylelint": "^17.12.0",
     "stylelint-config-standard-scss": "^17.0.0",
     "stylelint-declaration-strict-value": "^1.11.1",
     "typescript": "~5.9.2",
+    "typescript-eslint": "^8.74.0",
     "vitest": "^4.0.8"
   }
 }

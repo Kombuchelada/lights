@@ -69,20 +69,24 @@ for (const file of pages) {
 
   // 1. JSON-LD
   const types = [];
-  for (const [, body] of html.matchAll(/<script[^>]*type=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi)) {
+  for (const [, body] of html.matchAll(
+    /<script[^>]*type=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi,
+  )) {
     try {
       const data = JSON.parse(body);
       for (const node of [data, ...(data['@graph'] ?? [])]) {
         const t = node['@type'];
         if (t) types.push(...[t].flat());
       }
-      if (data['@context'] !== 'https://schema.org') fail(file, `JSON-LD @context is ${JSON.stringify(data['@context'])}`);
+      if (data['@context'] !== 'https://schema.org')
+        fail(file, `JSON-LD @context is ${JSON.stringify(data['@context'])}`);
     } catch (e) {
       fail(file, `JSON-LD does not parse: ${e.message}`);
     }
   }
   const want = expectedType(rel);
-  if (want && !types.includes(want)) fail(file, `missing ${want} JSON-LD (found: ${types.join(', ') || 'none'})`);
+  if (want && !types.includes(want))
+    fail(file, `missing ${want} JSON-LD (found: ${types.join(', ') || 'none'})`);
 
   // 2. Links in attributes, ignoring anything inside HTML comments. `content` holds prose
   //    too (description, og:title), so only its base-URL values (og:url, og:image) count.
@@ -107,7 +111,8 @@ if (existsSync(sitemap)) {
 const robots = join(site, 'robots.txt');
 if (existsSync(robots)) {
   const m = readFileSync(robots, 'utf8').match(/^Sitemap:\s*(\S+)/im);
-  if (m?.[1] !== `${BASE_URL}sitemap.xml`) fail(robots, `Sitemap: should be ${BASE_URL}sitemap.xml`);
+  if (m?.[1] !== `${BASE_URL}sitemap.xml`)
+    fail(robots, `Sitemap: should be ${BASE_URL}sitemap.xml`);
 } else errors.push('robots.txt: missing');
 
 if (errors.length) {
