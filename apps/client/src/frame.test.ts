@@ -57,9 +57,15 @@ describe('frameAt — KITT sweep', () => {
   });
 
   it('holds the light at its base position under prefers-reduced-motion', () => {
-    const s = state({ shape: { x: 0.4, y: 0.6, radius: 0.3 }, sweep: { hz: 1, axis: 'x', range: 0.2 } });
+    const s = state({
+      shape: { x: 0.4, y: 0.6, radius: 0.3 },
+      sweep: { hz: 1, axis: 'x', range: 0.2 },
+    });
     for (const t of [250, 750]) {
-      expect(frameAt(s, { flickerConsent: true, reducedMotion: true }, t).center).toEqual({ x: 0.4, y: 0.6 });
+      expect(frameAt(s, { flickerConsent: true, reducedMotion: true }, t).center).toEqual({
+        x: 0.4,
+        y: 0.6,
+      });
     }
   });
 });

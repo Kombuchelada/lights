@@ -17,7 +17,9 @@ const apiTarget = process.env.API_PROXY_TARGET ?? 'http://localhost:5000';
 export default defineConfig({
   resolve: {
     alias: {
-      '@lumessa/protocol': fileURLToPath(new URL('../../packages/protocol/src/index.ts', import.meta.url)),
+      '@lumessa/protocol': fileURLToPath(
+        new URL('../../packages/protocol/src/index.ts', import.meta.url),
+      ),
     },
   },
   server: {

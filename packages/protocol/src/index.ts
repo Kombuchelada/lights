@@ -288,7 +288,8 @@ const sanitizeEye = (e: Partial<EyeField> | undefined): EyeField | undefined => 
   if (!e) return undefined;
   return {
     positions:
-      Math.round(clamp(e.positions ?? 0, LIMITS.eyePositions.min, LIMITS.eyePositions.max)) & 0x1fff,
+      Math.round(clamp(e.positions ?? 0, LIMITS.eyePositions.min, LIMITS.eyePositions.max)) &
+      0x1fff,
     rotationDeg: clamp(e.rotationDeg ?? 0, LIMITS.rotationDeg.min, LIMITS.rotationDeg.max),
   };
 };

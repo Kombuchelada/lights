@@ -19,12 +19,12 @@ for accounts, billing, and saved protocols.
 
 ## 2. Components
 
-| Component | Tech | Responsibility |
-|---|---|---|
-| **Server** | ASP.NET Core (net10.0) minimal API + **SignalR** | Create/validate sessions, pair controller↔client, validate & relay `LightState`, hold last state for resync. |
-| **Controller** (`apps/management`) | **Angular** (zoneless, signals, standalone) | Rich accessible controller UI; light/dark/system theming; throttled state sends; live preview mirror; session + QR. |
-| **Client** | **Vanilla TS + Vite** canvas PWA | Pure-black full-screen renderer; brightness via alpha; client-side flicker (rAF); **mono or dual-pane (stereo) render** with per-eye clock-grid dots + A/B background; fullscreen + Screen Wake Lock; installable. |
-| **Protocol** | TS package `@lumessa/protocol` | Shared types, limits, helpers; mirrors the C# DTOs. |
+| Component                          | Tech                                             | Responsibility                                                                                                                                                                                                     |
+| ---------------------------------- | ------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **Server**                         | ASP.NET Core (net10.0) minimal API + **SignalR** | Create/validate sessions, pair controller↔client, validate & relay `LightState`, hold last state for resync.                                                                                                       |
+| **Controller** (`apps/management`) | **Angular** (zoneless, signals, standalone)      | Rich accessible controller UI; light/dark/system theming; throttled state sends; live preview mirror; session + QR.                                                                                                |
+| **Client**                         | **Vanilla TS + Vite** canvas PWA                 | Pure-black full-screen renderer; brightness via alpha; client-side flicker (rAF); **mono or dual-pane (stereo) render** with per-eye clock-grid dots + A/B background; fullscreen + Screen Wake Lock; installable. |
+| **Protocol**                       | TS package `@lumessa/protocol`                   | Shared types, limits, helpers; mirrors the C# DTOs.                                                                                                                                                                |
 
 ```
             create session            scan QR / type code
@@ -69,14 +69,14 @@ Session lifecycle:
 
 Why **SignalR**: typed hubs, automatic reconnection, transport fallback, and
 connection **groups** that map 1:1 to a session — with a clean path to
-**Azure SignalR Service** for multi-instance scale *without code changes*
+**Azure SignalR Service** for multi-instance scale _without code changes_
 (the prototype runs a single self-hosted instance with an in-memory store).
 
 The full wire contract is in [`protocol.md`](protocol.md).
 
 ## 4. Design principles
 
-- **Commands describe intent; the client renders.** We sync *state*
+- **Commands describe intent; the client renders.** We sync _state_
   (e.g. `flickerHz: 6`), never per-frame messages. The client animates flicker
   locally with `requestAnimationFrame`, so timing is smooth and bandwidth/CPU
   stay low.

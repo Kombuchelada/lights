@@ -43,7 +43,10 @@ function rememberedCode(): string | null {
 export class ClientSession {
   private readonly connection: ClientConnection;
 
-  constructor(apiBase: string, private readonly handlers: SessionHandlers) {
+  constructor(
+    apiBase: string,
+    private readonly handlers: SessionHandlers,
+  ) {
     this.connection = new ClientConnection(apiBase, {
       ...handlers,
       onSessionEnded: (reason) => {

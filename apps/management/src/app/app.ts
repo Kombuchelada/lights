@@ -157,11 +157,12 @@ export class App {
     { value: 'rgb', label: 'All' },
   ];
 
-  protected readonly themeOptions: readonly { value: ThemeMode; label: string; icon: IconName }[] = [
-    { value: 'system', label: 'System', icon: 'monitor' },
-    { value: 'light', label: 'Light', icon: 'sun' },
-    { value: 'dark', label: 'Dark', icon: 'moon' },
-  ];
+  protected readonly themeOptions: readonly { value: ThemeMode; label: string; icon: IconName }[] =
+    [
+      { value: 'system', label: 'System', icon: 'monitor' },
+      { value: 'light', label: 'Light', icon: 'sun' },
+      { value: 'dark', label: 'Dark', icon: 'moon' },
+    ];
 
   protected readonly modeOptions: readonly { value: RenderMode; label: string }[] = [
     { value: 'mono', label: 'Mono' },
@@ -172,11 +173,15 @@ export class App {
   ];
 
   /** Static layout (percent within a square box) of the 13 clock-grid cells. */
-  protected readonly gridCells: readonly { index: number; left: number; top: number; label: string }[] =
-    Array.from({ length: EYE_GRID_CELLS }, (_, i) => {
-      const o = eyeGridOffset(i, 38, 0);
-      return { index: i, left: 50 + o.dx, top: 50 + o.dy, label: i === 0 ? 'C' : String(i) };
-    });
+  protected readonly gridCells: readonly {
+    index: number;
+    left: number;
+    top: number;
+    label: string;
+  }[] = Array.from({ length: EYE_GRID_CELLS }, (_, i) => {
+    const o = eyeGridOffset(i, 38, 0);
+    return { index: i, left: 50 + o.dx, top: 50 + o.dy, label: i === 0 ? 'C' : String(i) };
+  });
 
   protected readonly lock = signal<Lock>('none');
   protected readonly rotationLock = signal(false);
@@ -206,11 +211,19 @@ export class App {
   protected readonly leftPositions = computed(() => this.state().left?.positions ?? 0);
   protected readonly rightPositions = computed(() => this.state().right?.positions ?? 0);
   protected readonly leftRotation = computed(() => Math.round(this.state().left?.rotationDeg ?? 0));
-  protected readonly rightRotation = computed(() => Math.round(this.state().right?.rotationDeg ?? 0));
-  protected readonly aperturePct = computed(() => Math.round((this.state().aperture ?? 0.12) * 100));
-  protected readonly eyeDistancePct = computed(() => Math.round((this.state().eyeDistance ?? 0) * 100));
+  protected readonly rightRotation = computed(() =>
+    Math.round(this.state().right?.rotationDeg ?? 0),
+  );
+  protected readonly aperturePct = computed(() =>
+    Math.round((this.state().aperture ?? 0.12) * 100),
+  );
+  protected readonly eyeDistancePct = computed(() =>
+    Math.round((this.state().eyeDistance ?? 0) * 100),
+  );
 
-  protected readonly abColor = computed<Rgb>(() => this.state().background?.color ?? { r: 0, g: 0, b: 0 });
+  protected readonly abColor = computed<Rgb>(
+    () => this.state().background?.color ?? { r: 0, g: 0, b: 0 },
+  );
   protected readonly abHex = computed(() => rgbToHex(this.abColor()));
   protected readonly abHz = computed(() => this.state().background?.hz ?? 0);
   protected readonly abRisk = computed<'none' | 'caution' | 'high'>(() => {
@@ -223,37 +236,43 @@ export class App {
   // ---- KITT sweep reads ----
   protected readonly sweepHz = computed(() => this.state().sweep?.hz ?? 0);
   protected readonly sweepAxis = computed<SweepAxis>(() => this.state().sweep?.axis ?? 'x');
-  protected readonly sweepRangePct = computed(() => Math.round((this.state().sweep?.range ?? 0.3) * 100));
+  protected readonly sweepRangePct = computed(() =>
+    Math.round((this.state().sweep?.range ?? 0.3) * 100),
+  );
   protected readonly sweeping = computed(() => this.sweepHz() > 0);
 
   // ---- Echo-back delivery confirmation ----
   /** The headset has confirmed rendering at least as recent a frame as we last sent. */
   protected readonly rendered = computed(
-    () => this.control.lastRenderedTs() > 0 && this.control.lastRenderedTs() >= this.control.lastSentTs(),
+    () =>
+      this.control.lastRenderedTs() > 0 &&
+      this.control.lastRenderedTs() >= this.control.lastSentTs(),
   );
   protected readonly roundTripMs = computed(() => this.control.roundTripMs());
   protected readonly hasRenderConfirmation = computed(() => this.control.lastRenderedTs() > 0);
 
   /** Two-pane preview dots, mirroring the client renderer's stereo geometry. */
-  protected readonly previewPanes = computed<{ left: PreviewDot[]; right: PreviewDot[] } | null>(() => {
-    if (!this.isStereo()) return null;
-    const ring = this.state().shape.radius * 38;
-    const size = Math.max(4, (this.state().aperture ?? 0.12) * PREVIEW_H);
-    const shift = (this.state().eyeDistance ?? 0) * 25;
-    const build = (positions: number, rot: number, dir: number): PreviewDot[] => {
-      const dots: PreviewDot[] = [];
-      for (let i = 0; i < EYE_GRID_CELLS; i++) {
-        if ((positions & (1 << i)) === 0) continue;
-        const o = eyeGridOffset(i, ring, rot);
-        dots.push({ left: 50 + dir * shift + o.dx, top: 50 + o.dy, size });
-      }
-      return dots;
-    };
-    return {
-      left: build(this.leftPositions(), this.leftRotation(), -1),
-      right: build(this.rightPositions(), this.rightRotation(), 1),
-    };
-  });
+  protected readonly previewPanes = computed<{ left: PreviewDot[]; right: PreviewDot[] } | null>(
+    () => {
+      if (!this.isStereo()) return null;
+      const ring = this.state().shape.radius * 38;
+      const size = Math.max(4, (this.state().aperture ?? 0.12) * PREVIEW_H);
+      const shift = (this.state().eyeDistance ?? 0) * 25;
+      const build = (positions: number, rot: number, dir: number): PreviewDot[] => {
+        const dots: PreviewDot[] = [];
+        for (let i = 0; i < EYE_GRID_CELLS; i++) {
+          if ((positions & (1 << i)) === 0) continue;
+          const o = eyeGridOffset(i, ring, rot);
+          dots.push({ left: 50 + dir * shift + o.dx, top: 50 + o.dy, size });
+        }
+        return dots;
+      };
+      return {
+        left: build(this.leftPositions(), this.leftRotation(), -1),
+        right: build(this.rightPositions(), this.rightRotation(), 1),
+      };
+    },
+  );
 
   start(): void {
     void this.control.startSession();
@@ -327,7 +346,12 @@ export class App {
         const dy = first.top - last.top;
         const sx = last.width ? first.width / last.width : 1;
         const sy = last.height ? first.height / last.height : 1;
-        if (Math.abs(dx) < 1 && Math.abs(dy) < 1 && Math.abs(sx - 1) < 0.01 && Math.abs(sy - 1) < 0.01) {
+        if (
+          Math.abs(dx) < 1 &&
+          Math.abs(dy) < 1 &&
+          Math.abs(sx - 1) < 0.01 &&
+          Math.abs(sy - 1) < 0.01
+        ) {
           return; // nothing actually moved
         }
         el.style.transformOrigin = 'top left';
@@ -604,7 +628,9 @@ export class App {
   }
 
   stopSweep(): void {
-    this.control.update({ sweep: { hz: 0, axis: this.sweepAxis(), range: this.sweepRangePct() / 100 } });
+    this.control.update({
+      sweep: { hz: 0, axis: this.sweepAxis(), range: this.sweepRangePct() / 100 },
+    });
   }
 
   // ---- View density / collapse (delegates to ViewService) ----

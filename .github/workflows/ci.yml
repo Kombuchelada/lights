@@ -1,10 +1,12 @@
 name: CI
 
-# Quality gate. Railway deploys natively (it watches `main` and rebuilds each
-# service from its Dockerfile on push), so this workflow does NOT deploy — it
-# runs the tests and builds so failures are visible on every push and PR. To make
-# a green gate *block* deploys, switch Railway off auto-deploy and add a
-# Railway-CLI deploy job here (see docs/deployment.md).
+# Quality gate, and the deploy gate. Railway deploys natively (it watches `main`
+# and rebuilds each service from its Dockerfile), so this workflow does NOT
+# deploy. With Railway's "Wait for CI" on for each service, a push to `main`
+# deploys only after every workflow run on that commit succeeds; a red or
+# cancelled run skips that commit's deploy. That toggle is a per-service
+# dashboard setting, ON for all three services since 2026-12-07. Setup and
+# caveats: docs/deployment.md#deploys-wait-for-green-ci
 on:
   push:
     branches: [main]
@@ -28,6 +30,8 @@ jobs:
         with:
           dotnet-version: '10.0.x'
       - run: dotnet test server/Lumessa.sln -c Release --nologo
+      - name: Format (dotnet format)
+        run: dotnet format server/Lumessa.sln --verify-no-changes --no-restore
 
   management:
     name: Controller (lint + test + build)
@@ -45,13 +49,15 @@ jobs:
       - run: npm ci
       - name: Lint CSS (design tokens)
         run: npm run lint:css
+      - name: Lint (ESLint)
+        run: npm run lint
       - name: Unit tests
         run: npm test -- --watch=false
       - name: Build
         run: npm run build
 
   client:
-    name: Client (test + typecheck + build)
+    name: Client (lint + test + typecheck + build)
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -64,9 +70,53 @@ jobs:
           cache: npm
           cache-dependency-path: apps/client/package-lock.json
       - run: npm ci
+      - name: Lint (ESLint)
+        run: npm run lint
       - name: Unit tests
         run: npm test
       - run: npm run build
+
+  protocol:
+    name: Protocol (lint)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: packages/protocol
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: packages/protocol/package-lock.json
+      - run: npm ci
+      - name: Lint (ESLint)
+        run: npm run lint
+
+  format:
+    name: Format (Prettier)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: package-lock.json
+      - run: npm ci
+      - name: Prettier --check (TS, HTML, CSS, JSON, Markdown, YAML)
+        run: npm run format:check
+
+  actionlint:
+    name: Workflows (actionlint)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: actionlint
+        # Pinned image; it bundles shellcheck for the run: scripts.
+        uses: docker://rhysd/actionlint:1.7.12
+        with:
+          args: -color
 
   e2e:
     name: End-to-end smoke (Playwright)

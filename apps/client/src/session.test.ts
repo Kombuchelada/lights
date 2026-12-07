@@ -31,15 +31,25 @@ const hub = vi.hoisted(() => {
       this.events.get(event)?.(...args);
     }
   }
-  return { connections: [] as FakeHubConnection[], liveCodes: new Set<string>(), FakeHubConnection };
+  return {
+    connections: [] as FakeHubConnection[],
+    liveCodes: new Set<string>(),
+    FakeHubConnection,
+  };
 });
 
 vi.mock('@microsoft/signalr', async (importOriginal) => {
   const actual = await importOriginal<typeof import('@microsoft/signalr')>();
   class HubConnectionBuilder {
-    withUrl() { return this; }
-    withAutomaticReconnect() { return this; }
-    configureLogging() { return this; }
+    withUrl() {
+      return this;
+    }
+    withAutomaticReconnect() {
+      return this;
+    }
+    configureLogging() {
+      return this;
+    }
     build() {
       const conn = new hub.FakeHubConnection();
       hub.connections.push(conn);
@@ -50,7 +60,13 @@ vi.mock('@microsoft/signalr', async (importOriginal) => {
 });
 
 function handlers(): SessionHandlers {
-  return { onState: vi.fn(), onStatus: vi.fn(), onJoining: vi.fn(), onJoinFailed: vi.fn(), onSessionEnded: vi.fn() };
+  return {
+    onState: vi.fn(),
+    onStatus: vi.fn(),
+    onJoining: vi.fn(),
+    onJoinFailed: vi.fn(),
+    onSessionEnded: vi.fn(),
+  };
 }
 
 /** A page load: open the client at `url` and let it auto-join. */
@@ -61,7 +77,8 @@ async function loadPage(url: string, h = handlers()) {
   return { session, h, conn: hub.connections.at(-1)! };
 }
 
-const joins = (conn: { invocations: unknown[][] }) => conn.invocations.filter(([m]) => m === 'JoinSession');
+const joins = (conn: { invocations: unknown[][] }) =>
+  conn.invocations.filter(([m]) => m === 'JoinSession');
 
 beforeEach(() => {
   hub.connections.length = 0;

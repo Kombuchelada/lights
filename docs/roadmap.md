@@ -14,16 +14,16 @@ The working light-control surface: a clinician controller drives a colored
 light on a headset client in realtime. The milestones mirror §5 of
 `architecture.md`.
 
-| Milestone | Scope | Status |
-|-----------|-------|--------|
-| **M0** | Scaffold: solution, three apps, protocol package, docs | ✅ |
-| **M1** | Hub + session create/join + solid-color end-to-end | ✅ |
-| **M2** | Client renderer: normalised circle, alpha brightness, pure black, fullscreen, wake lock, PWA | ✅ |
-| **M3** | Management surface: RGB + brightness + radius + X/Y, throttled send, live mirror, session/QR | ✅ |
-| **M4** | Wavelength (nm→RGB) picker, presets, channel lock | ✅ |
-| **M5** | Flicker (rAF) + photosensitivity safety gate + reduced-motion | ✅ |
-| **M6** | Theming (light/dark/system) + a11y pass + reconnection hardening | ✅ |
-| **M7** | Docs polish, deeper a11y audit, real-device testing (HTTPS/LAN) | ✅ |
+| Milestone | Scope                                                                                        | Status |
+| --------- | -------------------------------------------------------------------------------------------- | ------ |
+| **M0**    | Scaffold: solution, three apps, protocol package, docs                                       | ✅     |
+| **M1**    | Hub + session create/join + solid-color end-to-end                                           | ✅     |
+| **M2**    | Client renderer: normalised circle, alpha brightness, pure black, fullscreen, wake lock, PWA | ✅     |
+| **M3**    | Management surface: RGB + brightness + radius + X/Y, throttled send, live mirror, session/QR | ✅     |
+| **M4**    | Wavelength (nm→RGB) picker, presets, channel lock                                            | ✅     |
+| **M5**    | Flicker (rAF) + photosensitivity safety gate + reduced-motion                                | ✅     |
+| **M6**    | Theming (light/dark/system) + a11y pass + reconnection hardening                             | ✅     |
+| **M7**    | Docs polish, deeper a11y audit, real-device testing (HTTPS/LAN)                              | ✅     |
 
 ### M7 — done
 
@@ -48,8 +48,8 @@ Deliberate prototype trade-offs, not bugs — each is closed by a SaaS-roadmap
 item below.
 
 - **In-memory, single-instance session store.** Sessions live in one server
-  process and are lost on restart. Expiry is a 1-hour TTL evicted *lazily on
-  access* (`InMemorySessionStore`); there is no background GC, so an idle expired
+  process and are lost on restart. Expiry is a 1-hour TTL evicted _lazily on
+  access_ (`InMemorySessionStore`); there is no background GC, so an idle expired
   session lingers in memory until something next looks it up. Scale-out / a
   durable store is the persistence + scale work below.
 - **No accounts or authentication.** Anyone who can reach the controller can

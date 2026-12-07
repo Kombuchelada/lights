@@ -3,7 +3,7 @@
   "singleQuote": true,
   "overrides": [
     {
-      "files": "*.html",
+      "files": "apps/management/**/*.html",
       "options": {
         "parser": "angular"
       }

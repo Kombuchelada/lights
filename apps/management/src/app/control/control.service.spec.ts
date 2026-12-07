@@ -18,7 +18,11 @@ const hub = vi.hoisted(() => {
   const net = { down: false, dropsJoins: false };
   // What @microsoft/signalr rejects with when the server throws a HubException.
   const hubError = (method: string, msg: string) =>
-    Promise.reject(new Error(`An unexpected error occurred invoking '${method}' on the server. HubException: ${msg}`));
+    Promise.reject(
+      new Error(
+        `An unexpected error occurred invoking '${method}' on the server. HubException: ${msg}`,
+      ),
+    );
 
   class FakeConnection {
     state: string;
@@ -41,7 +45,10 @@ const hub = vi.hoisted(() => {
       this.closed = fn;
     }
     start(): Promise<void> {
-      if (net.down) return Promise.reject(new Error('Failed to complete negotiation with the server: TypeError: Failed to fetch'));
+      if (net.down)
+        return Promise.reject(
+          new Error('Failed to complete negotiation with the server: TypeError: Failed to fetch'),
+        );
       this.state = 'Connected';
       return Promise.resolve();
     }
@@ -53,11 +60,14 @@ const hub = vi.hoisted(() => {
     }
     invoke(method: string, code: string, token: string): Promise<unknown> {
       // The hub refuses any code-only role but "client".
-      if (method === 'JoinSession') return hubError(method, 'Joining as controller requires the controller token.');
+      if (method === 'JoinSession')
+        return hubError(method, 'Joining as controller requires the controller token.');
       if (method !== 'JoinAsController') return Promise.resolve(undefined);
       this.joins.push([code, token]);
       if (net.dropsJoins) {
-        return Promise.reject(new Error('Invocation canceled due to the underlying connection being closed.'));
+        return Promise.reject(
+          new Error('Invocation canceled due to the underlying connection being closed.'),
+        );
       }
       const session = sessions.get(code);
       if (!session) return hubError(method, 'Session not found or expired.');
@@ -83,7 +93,13 @@ const hub = vi.hoisted(() => {
       return c;
     }
   }
-  return { sessions, net, connections, FakeBuilder, last: () => connections[connections.length - 1] };
+  return {
+    sessions,
+    net,
+    connections,
+    FakeBuilder,
+    last: () => connections[connections.length - 1],
+  };
 });
 
 vi.mock('@microsoft/signalr', () => ({

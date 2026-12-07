@@ -26,7 +26,9 @@ function litRed(brightness: number) {
   return [expect.closeTo(255 * brightness, -0.5), 0, 0];
 }
 
-test('controller drives the client light through the server, and sees it rendered', async ({ browser }) => {
+test('controller drives the client light through the server, and sees it rendered', async ({
+  browser,
+}) => {
   const { controllerUrl, clientUrl } = test.info().config.metadata as Record<string, string>;
 
   // Separate contexts: the controller and headset are different devices.

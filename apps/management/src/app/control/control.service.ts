@@ -173,7 +173,10 @@ export class ControlService {
    * go idle. Anything else (the connection dropped mid-join) keeps the session
    * for the automatic reconnect or the next page load.
    */
-  private async join(conn: HubConnection, session: CreateSessionResponse): Promise<JoinResult | null> {
+  private async join(
+    conn: HubConnection,
+    session: CreateSessionResponse,
+  ): Promise<JoinResult | null> {
     try {
       return await conn.invoke<JoinResult>(
         HubMethods.joinAsController,

@@ -7,11 +7,7 @@ import {
 import { CONTROL_HUB_PATH, HubEvents, HubMethods, type LightState } from '@lumessa/protocol';
 
 export type ConnectionStatus =
-  | 'idle'
-  | 'connecting'
-  | 'connected'
-  | 'reconnecting'
-  | 'disconnected';
+  'idle' | 'connecting' | 'connected' | 'reconnecting' | 'disconnected';
 
 export interface ClientHandlers {
   onState: (state: LightState) => void;
@@ -31,7 +27,10 @@ export class ClientConnection {
   private pendingAckTs = 0;
   private ackTimer?: ReturnType<typeof setTimeout>;
 
-  constructor(apiBase: string, private readonly handlers: ClientHandlers) {
+  constructor(
+    apiBase: string,
+    private readonly handlers: ClientHandlers,
+  ) {
     this.conn = new HubConnectionBuilder()
       .withUrl(`${apiBase}${CONTROL_HUB_PATH}`)
       .withAutomaticReconnect()
@@ -40,7 +39,9 @@ export class ClientConnection {
 
     this.conn.on(HubEvents.receiveState, (state: LightState) => this.handlers.onState(state));
     this.conn.on(HubEvents.controllerLeft, () => this.handlers.onControllerLeft?.());
-    this.conn.on(HubEvents.sessionEnded, (reason: string) => this.handlers.onSessionEnded?.(reason));
+    this.conn.on(HubEvents.sessionEnded, (reason: string) =>
+      this.handlers.onSessionEnded?.(reason),
+    );
 
     this.conn.onreconnecting(() => this.handlers.onStatus('reconnecting'));
     this.conn.onreconnected(() => {

@@ -2,8 +2,9 @@
 # SessionStart hook for Claude Code on the web.
 #
 # Installs everything a fresh, ephemeral web container needs to build, test, and
-# run this repo: the .NET SDK 10 for the ASP.NET Core + SignalR backend, and the
-# npm dependencies for the shared protocol package and the two front-ends.
+# run this repo: the .NET SDK 10 for the ASP.NET Core + SignalR backend, the
+# repo-root npm install (Prettier, for format checks and the pre-commit hook), and
+# the npm dependencies for the shared protocol package and the two front-ends.
 #
 # Synchronous (no `{"async": true}`): the session waits until deps are ready, so
 # Claude never races ahead and runs `dotnet`/`ng`/`vite` before they exist.
@@ -13,11 +14,13 @@ set -euo pipefail
 ROOT="${CLAUDE_PROJECT_DIR:-$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)}"
 
 # --- enforce the repo's committed git hooks --------------------------------
-# Point git at .githooks/ (committed, so the pre-commit lint:css guard travels
-# with the repo). Runs on every machine — git hooks aren't shared via clone, so
+# Point git at .githooks/ (committed, so the pre-commit Prettier + lint:css
+# guard travels with the repo). Runs on every machine — git hooks aren't shared via clone, so
 # this is the only thing that turns them on. Cheap and idempotent.
 if command -v git >/dev/null 2>&1 && git -C "$ROOT" rev-parse --is-inside-work-tree >/dev/null 2>&1; then
   git -C "$ROOT" config core.hooksPath .githooks || true
+  # Let `git blame` skip the mechanical reformat commits listed there.
+  git -C "$ROOT" config blame.ignoreRevsFile .git-blame-ignore-revs || true
 fi
 
 # Web-only below: on a developer's own machine the toolchain is already present.
@@ -96,7 +99,8 @@ fi
 
 # --- npm dependencies ------------------------------------------------------
 # `npm install` (not `ci`) so the post-hook container cache reuses node_modules.
-for dir in packages/protocol apps/client apps/management; do
+# The root install is Prettier (format checks + the pre-commit hook).
+for dir in . packages/protocol apps/client apps/management; do
   if [ -f "$ROOT/$dir/package.json" ]; then
     echo "[session-start] npm install — $dir"
     npm install --prefix "$ROOT/$dir"

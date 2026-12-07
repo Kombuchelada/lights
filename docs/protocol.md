@@ -8,7 +8,7 @@ DTOs are hand-kept in sync.
 ## Transport
 
 Realtime runs over a **SignalR** hub at **`/hubs/control`**. With SignalR the
-*message type is the method name* and the *payload is the argument* — so there
+_message type is the method name_ and the _payload is the argument_ — so there
 is no separate envelope on the wire. (A logical envelope of
 `{ v, type, ts, payload }` still describes each message, and would be used
 verbatim if a raw-WebSocket or Web PubSub transport were added later.)
@@ -44,69 +44,69 @@ for that tab, so a page refresh rejoins as controller; a refused rejoin
 
 ### Hub methods (client → server)
 
-| Method | Args | Notes |
-|---|---|---|
-| `JoinSession` | `code: string, role: "client"` | The client's join. Joins the SignalR group `session:{sessionId}`. Codes are matched case-insensitively. Any role other than `"client"` is **refused** (`HubException`), not downgraded. |
+| Method             | Args                                    | Notes                                                                                                                                                                                                                                                                                                                                                                                                         |
+| ------------------ | --------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `JoinSession`      | `code: string, role: "client"`          | The client's join. Joins the SignalR group `session:{sessionId}`. Codes are matched case-insensitively. Any role other than `"client"` is **refused** (`HubException`), not downgraded.                                                                                                                                                                                                                       |
 | `JoinAsController` | `code: string, controllerToken: string` | The controller's join. Takes the controller slot iff the token matches the session's (constant-time compare); a wrong or missing token is refused and the slot is untouched. A matching token replaces the previous controller connection (page refresh, duplicated tab): the replaced connection's `SendState` is then refused, and its later disconnect neither clears the slot nor sends `ControllerLeft`. |
-| `SendState`   | `state: LightState` | Controller only (the connection that holds the slot). Server validates/clamps, stores as last state, relays to the *other* members of the group (`OthersInGroup`). |
-| `AckState`    | `ts: number` | Client only (echo-back). Confirms the client rendered the state stamped `ts`; the server relays it to the controller as `StateRendered`. Throttled client-side (latest-wins). |
-| `LeaveSession`| — | Optional; disconnect is handled automatically. |
+| `SendState`        | `state: LightState`                     | Controller only (the connection that holds the slot). Server validates/clamps, stores as last state, relays to the _other_ members of the group (`OthersInGroup`).                                                                                                                                                                                                                                            |
+| `AckState`         | `ts: number`                            | Client only (echo-back). Confirms the client rendered the state stamped `ts`; the server relays it to the controller as `StateRendered`. Throttled client-side (latest-wins).                                                                                                                                                                                                                                 |
+| `LeaveSession`     | —                                       | Optional; disconnect is handled automatically.                                                                                                                                                                                                                                                                                                                                                                |
 
 ### Hub events (server → client)
 
-| Event | Args | Sent to |
-|---|---|---|
-| `ReceiveState` | `state: LightState` | Client(s); also the just-joined client for initial sync. |
-| `StateRendered` | `info: { ts: number }` | Controller (echo-back). The client rendered the state stamped `ts`; the controller shows delivery + round-trip latency. |
-| `ClientJoined` | `info: { connectionId: string }` | Controller (trigger a fresh snapshot). |
-| `ClientLeft` | — | Controller. |
-| `ControllerJoined` | — | Client. |
-| `ControllerLeft` | — | Client. |
-| `SessionEnded` | `reason: string` | All participants. |
+| Event              | Args                             | Sent to                                                                                                                 |
+| ------------------ | -------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| `ReceiveState`     | `state: LightState`              | Client(s); also the just-joined client for initial sync.                                                                |
+| `StateRendered`    | `info: { ts: number }`           | Controller (echo-back). The client rendered the state stamped `ts`; the controller shows delivery + round-trip latency. |
+| `ClientJoined`     | `info: { connectionId: string }` | Controller (trigger a fresh snapshot).                                                                                  |
+| `ClientLeft`       | —                                | Controller.                                                                                                             |
+| `ControllerJoined` | —                                | Client.                                                                                                                 |
+| `ControllerLeft`   | —                                | Client.                                                                                                                 |
+| `SessionEnded`     | `reason: string`                 | All participants.                                                                                                       |
 
 ## `LightState`
 
 ```jsonc
 {
-  "v": 2,                                  // schema version (PROTOCOL_VERSION)
-  "color": { "r": 255, "g": 0, "b": 0 },   // resolved sRGB, 0–255
-  "source": "rgb",                         // "rgb" | "wavelength"
-  "wavelengthNm": 406,                     // present when source === "wavelength"
-  "brightness": 0.5,                       // 0..1 → alpha of the light over black
+  "v": 2, // schema version (PROTOCOL_VERSION)
+  "color": { "r": 255, "g": 0, "b": 0 }, // resolved sRGB, 0–255
+  "source": "rgb", // "rgb" | "wavelength"
+  "wavelengthNm": 406, // present when source === "wavelength"
+  "brightness": 0.5, // 0..1 → alpha of the light over black
   "shape": { "x": 0.5, "y": 0.5, "radius": 0.35 }, // normalised 0..1 of viewport
-  "flickerHz": 0,                          // 0 = steady; client renders locally
-  "ts": 1716950000000,                     // optional sender epoch-ms (diagnostics)
+  "flickerHz": 0, // 0 = steady; client renders locally
+  "ts": 1716950000000, // optional sender epoch-ms (diagnostics)
 
   // ---- v2 (stimulus depth) — all optional; absent ⇒ mono single circle ----
-  "mode": "mono",                          // mono | vergence | align | paired | manual
-  "left":  { "positions": 1, "rotationDeg": 0 }, // per-eye 13-bit clock grid + rotation
+  "mode": "mono", // mono | vergence | align | paired | manual
+  "left": { "positions": 1, "rotationDeg": 0 }, // per-eye 13-bit clock grid + rotation
   "right": { "positions": 1, "rotationDeg": 0 },
-  "aperture": 0.12,                        // per-dot size (stereo), 0..1
-  "eyeDistance": 0.1,                       // pane interpupillary offset, -1..1
+  "aperture": 0.12, // per-dot size (stereo), 0..1
+  "eyeDistance": 0.1, // pane interpupillary offset, -1..1
   "background": { "color": { "r": 0, "g": 0, "b": 80 }, "hz": 0 }, // A/B background
 
   // ---- Phase 3 — additive optional; absent ⇒ no sweep ----
-  "sweep": { "hz": 0, "axis": "x", "range": 0.3 } // KITT oscillating sweep
+  "sweep": { "hz": 0, "axis": "x", "range": 0.3 }, // KITT oscillating sweep
 }
 ```
 
-| Field | Type | Range / values | Meaning |
-|---|---|---|---|
-| `v` | int | `2` | Schema version. |
-| `color.{r,g,b}` | int | `0..255` | Resolved sRGB actually rendered. |
-| `source` | enum | `rgb` \| `wavelength` | Which input produced `color` (informational). |
-| `wavelengthNm` | number? | `380..780` | Set when `source = wavelength`. |
-| `brightness` | number | `0..1` | Alpha of the light over pure black. |
-| `shape.x`, `shape.y` | number | `0..1` | Center as a fraction of width/height (`0.5,0.5` = center). In stereo it offsets each pane's center. |
-| `shape.radius` | number | `0..1` | Mono: circle radius. Stereo: radius of the ring the dots sit on. |
-| `flickerHz` | number | `0..60` | Flicker frequency; `0` = steady. Rendered client-side. |
-| `ts` | number? | epoch ms | Optional, diagnostics only. |
-| `mode` | enum? | `mono`(default) \| `vergence` \| `align` \| `paired` \| `manual` | Render mode. Absent ⇒ `mono` (the v1 single circle). |
-| `left`, `right` | object? | see below | Per-eye targeting (stereo modes). |
-| `aperture` | number? | `0..1` | Per-dot size in stereo, fraction of half the shorter pane side. |
-| `eyeDistance` | number? | `-1..1` | Horizontal offset of the two panes (interpupillary); `+` diverges. |
-| `background` | object? | see below | A/B alternating background. |
-| `sweep` | object? | see below | `KITT` oscillating sweep of the light position. |
+| Field                | Type    | Range / values                                                   | Meaning                                                                                             |
+| -------------------- | ------- | ---------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
+| `v`                  | int     | `2`                                                              | Schema version.                                                                                     |
+| `color.{r,g,b}`      | int     | `0..255`                                                         | Resolved sRGB actually rendered.                                                                    |
+| `source`             | enum    | `rgb` \| `wavelength`                                            | Which input produced `color` (informational).                                                       |
+| `wavelengthNm`       | number? | `380..780`                                                       | Set when `source = wavelength`.                                                                     |
+| `brightness`         | number  | `0..1`                                                           | Alpha of the light over pure black.                                                                 |
+| `shape.x`, `shape.y` | number  | `0..1`                                                           | Center as a fraction of width/height (`0.5,0.5` = center). In stereo it offsets each pane's center. |
+| `shape.radius`       | number  | `0..1`                                                           | Mono: circle radius. Stereo: radius of the ring the dots sit on.                                    |
+| `flickerHz`          | number  | `0..60`                                                          | Flicker frequency; `0` = steady. Rendered client-side.                                              |
+| `ts`                 | number? | epoch ms                                                         | Optional, diagnostics only.                                                                         |
+| `mode`               | enum?   | `mono`(default) \| `vergence` \| `align` \| `paired` \| `manual` | Render mode. Absent ⇒ `mono` (the v1 single circle).                                                |
+| `left`, `right`      | object? | see below                                                        | Per-eye targeting (stereo modes).                                                                   |
+| `aperture`           | number? | `0..1`                                                           | Per-dot size in stereo, fraction of half the shorter pane side.                                     |
+| `eyeDistance`        | number? | `-1..1`                                                          | Horizontal offset of the two panes (interpupillary); `+` diverges.                                  |
+| `background`         | object? | see below                                                        | A/B alternating background.                                                                         |
+| `sweep`              | object? | see below                                                        | `KITT` oscillating sweep of the light position.                                                     |
 
 ### v2 — stimulus depth (Phase 2)
 
@@ -165,7 +165,7 @@ method/event pair, which needs no version change.
 
 The client animates it locally with `requestAnimationFrame` — the center moves
 sinusoidally around `shape.{x,y}` by `±range` on `axis`, clamped to `0..1`. It
-applies in **mono and stereo**. Because it is *movement* (not a flash) it is
+applies in **mono and stereo**. Because it is _movement_ (not a flash) it is
 **not** behind the photosensitivity gate, but the client pauses it for viewers
 who prefer reduced motion (`prefers-reduced-motion`).
 
@@ -185,7 +185,7 @@ instant feedback. Non-finite numbers fall back to the field minimum/default.
 
 Phones differ in resolution and aspect. Position (`x,y`) and `radius` are
 fractions of the viewport, so an identical `LightState` renders the same on any
-device. `radius` is relative to *half the shorter side* so a value of `1` fills
+device. `radius` is relative to _half the shorter side_ so a value of `1` fills
 vertically regardless of width.
 
 ### Flicker is state, not frames
