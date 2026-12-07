@@ -1,6 +1,6 @@
 {
   "name": "lumessa",
-  "version": "0.1.0",
+  "version": "0.4.0",
   "private": true,
   "license": "UNLICENSED",
   "description": "Realtime light-control for a phone-in-a-headset stimulus, with a modern accessible web controller.",
