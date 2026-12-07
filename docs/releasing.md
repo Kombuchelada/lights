@@ -23,7 +23,9 @@ their own and stay as they are; ignore them.
    a fresh, empty `## [Unreleased]` above it. At the bottom, point `[unreleased]` at
    `compare/vX.Y.Z...HEAD` and add a `[X.Y.Z]` link comparing the previous tag with `vX.Y.Z`.
 4. Dry-run it locally (below), then commit both files and push to `main`.
-5. Tag that commit and push the tag:
+5. Once that commit's CI is green and Railway has deployed it, tag it and push the tag. (The
+   Release run is another check on the same commit, so with Railway's "Wait for CI" on, tagging
+   earlier can hold the deploy until it finishes, or skip the deploy if it fails.)
 
    ```bash
    git tag vX.Y.Z
