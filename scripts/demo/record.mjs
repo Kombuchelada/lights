@@ -15,10 +15,10 @@
 //     a slow sweep. No flicker, no A/B background, nothing flashing > 3x/s.
 
 import { spawn, spawnSync } from 'node:child_process';
-import { existsSync, mkdirSync, mkdtempSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { copyFileSync, existsSync, mkdirSync, mkdtempSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { createServer } from 'node:net';
-import { tmpdir } from 'node:os';
-import { dirname, join, resolve } from 'node:path';
+import { constants, tmpdir } from 'node:os';
+import { basename, dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 
@@ -208,7 +208,8 @@ function cleanup() {
 for (const sig of ['SIGINT', 'SIGTERM', 'SIGHUP']) {
   process.on(sig, () => {
     console.error(`\nrecord: ${sig}, stopping what this run started…`);
-    cleanup().finally(() => process.exit(130));
+    // The shell's convention for death by signal: 128 + its number (130, 143, 129).
+    cleanup().finally(() => process.exit(128 + constants.signals[sig]));
   });
 }
 
@@ -356,7 +357,6 @@ async function startStack(ports) {
 
 // ---------------------------------------------------------------- stage
 
-/** The page that frames both apps side by side; it is what gets recorded. */
 /** The steps the recording walks through, listed beside the client. */
 const STEPS = ['Join by code', 'Color', 'Brightness', 'Size', 'Position', 'Sweep'];
 
@@ -387,7 +387,7 @@ function stageHtml(urls) {
   .steps li.now { color: #fff; font-weight: 700; border-left-color: #fff; }
 </style></head>
 <body><div class="stage">
-  <div class="col"><p class="tag">Controller <span>· clinician's browser</span></p>
+  <div class="col"><p class="tag">Controller <span>· operator's browser</span></p>
     <div class="frame"><iframe id="controller" title="Controller" src="${urls.controller}/"></iframe></div></div>
   <div class="col"><p class="tag">Client <span>· phone in the headset</span></p>
     <div class="phone"><iframe id="client" title="Client" src="${urls.client}/"></iframe></div>
@@ -428,7 +428,7 @@ async function record(urls) {
   await ctl.getByRole('button', { name: 'Start session' }).waitFor();
   await cli.locator('#code').waitFor();
 
-  /** Caption the current step and mark it in the step list (index into STEPS, or -1 for none). */
+  /** Caption the current step and mark it in the step list (index into STEPS; STEPS.length marks all done). */
   const say = (index, title, sub = '') =>
     page.evaluate(
       ([i, t, s]) => {
@@ -436,16 +436,17 @@ async function record(urls) {
         el.textContent = t;
         if (s) el.insertAdjacentHTML('beforeend', `<small>${s}</small>`);
         document.querySelectorAll('#steps li').forEach((li, n) => {
-          li.className = n < i || i === -2 ? 'done' : n === i ? 'now' : '';
+          li.className = n < i ? 'done' : n === i ? 'now' : '';
         });
       },
       [index, title, sub],
     );
 
-  /** Expand one control card (by its title) and collapse the one before it. */
+  /** Expand one control card (by its exact title) and collapse the one before it. */
   let openCard;
   const card = async (title) => {
-    const toggle = (t) => ctl.locator('.card-toggle').filter({ hasText: new RegExp(`^\\s*${t}\\s*$`) });
+    const exactly = (t) => new RegExp(`^\\s*${t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\s*$`);
+    const toggle = (t) => ctl.locator('.card-toggle').filter({ hasText: exactly(t) });
     if (openCard) await toggle(openCard).click();
     await toggle(title).click();
     openCard = title;
@@ -532,7 +533,7 @@ async function record(urls) {
 
   // 6. A slow sweep, then stop.
   await say(5, 'Sweep', `A slow ${cfg.sweepHz} Hz scan, animated on the client.`);
-  await card('Sweep \\(KITT\\)');
+  await card('Sweep (KITT)');
   await slide(ctl.getByLabel('Sweep amplitude percent'), 35, 20);
   // Set the rate in one change and stop with the card's Stop button: the client
   // takes the sweep's phase from its clock, so stepping the rate would make the
@@ -542,9 +543,8 @@ async function record(urls) {
   await rate.fill(String(cfg.sweepHz));
   await sleep(cfg.sweepSeconds * 1000);
   await ctl.getByRole('button', { name: 'Stop', exact: true }).click();
-  await say(-2, 'Every change, live on the client', 'Lumessa · realtime light-stimulus control');
+  await say(STEPS.length, 'Every change, live on the client', 'Lumessa · realtime light-stimulus control');
   await pause(2500);
-
 
   const t1 = (Date.now() - videoStart) / 1000;
   const video = page.video();
@@ -557,11 +557,16 @@ async function record(urls) {
 
 // ---------------------------------------------------------------- encode
 
+/**
+ * Encodes into the run's temp dir and checks the results there, so a failed run
+ * leaves the committed media in <out> untouched.
+ */
 function encode({ raw, t0, t1 }) {
-  mkdirSync(cfg.out, { recursive: true });
-  const mp4 = join(cfg.out, 'demo.mp4');
-  const gif = join(cfg.out, 'demo.gif');
-  const poster = join(cfg.out, 'demo-poster.png');
+  const staged = join(tmp, 'encoded');
+  mkdirSync(staged);
+  const mp4 = join(staged, 'demo.mp4');
+  const gif = join(staged, 'demo.gif');
+  const poster = join(staged, 'demo-poster.png');
   const trim = ['-ss', t0.toFixed(2), '-to', t1.toFixed(2), '-i', raw];
 
   ffmpeg([
@@ -583,6 +588,7 @@ function encode({ raw, t0, t1 }) {
   ]);
 
   const duration = probeSeconds(mp4);
+  if (!(duration > 0)) throw new Error(`ffprobe could not read the encoded MP4's duration (${mp4})`);
   const at = cfg.posterAt ?? duration * (2 / 3);
   ffmpeg(['-ss', at.toFixed(2), '-i', mp4, '-frames:v', '1', poster]);
 
@@ -592,7 +598,20 @@ function encode({ raw, t0, t1 }) {
       `demo.gif is ${mb(gif).toFixed(2)} MB (limit ${cfg.gifMaxMb} MB). Try --gif-width, --gif-fps or --sweep-seconds lower.`,
     );
   }
-  return { mp4, gif, poster, duration, sizes: { mp4: mb(mp4), gif: mb(gif), poster: mb(poster) } };
+  const sizes = { mp4: mb(mp4), gif: mb(gif), poster: mb(poster) };
+  return { files: publish([mp4, gif, poster]), duration, sizes };
+}
+
+/** Moves checked files into <out>: each lands whole (copy beside it, then rename) or not at all. */
+function publish(files) {
+  mkdirSync(cfg.out, { recursive: true });
+  return files.map((file) => {
+    const dest = join(cfg.out, basename(file));
+    const part = `${dest}.part`;
+    copyFileSync(file, part);
+    renameSync(part, dest);
+    return dest;
+  });
 }
 
 // ---------------------------------------------------------------- main
@@ -609,9 +628,10 @@ try {
   const out = encode(capture);
   const rel = (f) => f.replace(`${REPO}/`, '');
   console.log(`record: ${out.duration.toFixed(1)} s`);
-  console.log(`  ${rel(out.mp4)}  ${out.sizes.mp4.toFixed(2)} MB`);
-  console.log(`  ${rel(out.gif)}  ${out.sizes.gif.toFixed(2)} MB`);
-  console.log(`  ${rel(out.poster)}  ${out.sizes.poster.toFixed(2)} MB`);
+  const [mp4, gif, poster] = out.files;
+  console.log(`  ${rel(mp4)}  ${out.sizes.mp4.toFixed(2)} MB`);
+  console.log(`  ${rel(gif)}  ${out.sizes.gif.toFixed(2)} MB`);
+  console.log(`  ${rel(poster)}  ${out.sizes.poster.toFixed(2)} MB`);
   if (cfg.keepRaw) console.log(`record: raw capture and logs kept in ${tmp}`);
 } catch (err) {
   console.error(`record: ${err?.stack ?? err}`);
