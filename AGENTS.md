@@ -9,8 +9,9 @@ working light-control prototype. Domain vocabulary: `CONTEXT.md`.
 
 - `server/` — ASP.NET Core (net10.0) minimal API + **SignalR** `ControlHub`; `Lumessa.Core` (DTOs, limits, sessions), `Lumessa.Api.Tests` (xUnit).
 - `apps/management/` — Angular 21 **zoneless, signals** controller.
-- `apps/client/` — vanilla TS + Vite **PWA**, pure-black canvas renderer.
+- `apps/client/` — vanilla TS + Vite **PWA**, pure-black canvas renderer (Vitest: `frameAt`, `ClientSession`).
 - `packages/protocol/` — shared TS types/limits; **mirrors the C# DTOs**.
+- `e2e/` — Playwright smoke (own npm package): real server + both dev front-ends on 5100/4300/5273; `E2E_REUSE=1` reuses running ones.
 - `docs/architecture.md`, `docs/protocol.md`, `docs/roadmap.md` — design, wire contract, feature roadmap (read these).
 - `docs/deployment.md`, `docs/adr/` — Railway hosting runbook + architecture decision records.
 - `CHANGELOG.md`, `docs/releasing.md` — the version is the root `package.json` `version`; a `vX.Y.Z`
@@ -49,7 +50,9 @@ dotnet test server/Lumessa.sln                     # server (xUnit)
 cd apps/management && npm run lint:css             # design-token lint (stylelint)
 cd apps/management && npm test -- --watch=false    # controller unit tests
 cd apps/management && npm run build                # controller build
+cd apps/client && npm test                         # client unit tests (Vitest)
 cd apps/client && npm run build                    # client typecheck + build
+cd e2e && npm ci && npx playwright install chromium && npm test   # end-to-end smoke
 npm run format:check                               # Prettier (root install; `npm run format` fixes)
 npm run lint                                       # ESLint: protocol, client, controller
 dotnet format server/Lumessa.sln --verify-no-changes   # C# style
@@ -145,8 +148,17 @@ docker run --rm -v "$PWD:/repo" -w /repo rhysd/actionlint:1.7.12 -color   # work
   optional `sweep` field, still `v = 2`; client animates position sinusoidally via
   rAF, honors `prefers-reduced-motion`, works mono + stereo). Verified: server
   27/27, management 10/10, all builds clean. ✅ User-tested on a real device (incl. the sweep).
+- ✅ **Tests + controller role (#25):** `ControlHub` contracts over real SignalR
+  (`HubServer`/`HubPeer` harness), controller token, client `frameAt` (each frame a
+  pure function of state + clock) and `ClientSession`, one Playwright smoke in its
+  own CI job. Suites and commands: README › Tests. Verified: server 38/38,
+  management 15/15, client 21/21, e2e 1/1, all builds clean.
 - **No accounts/auth (Auth0 removed):** anyone can start a session; the 6-char code
-  is the only gate. Auth0 was built then removed for a different future approach
+  admits the client only — the controller joins with `JoinAsController(code,
+controllerToken)`, the token returned by `POST /api/sessions` (kept in the
+  controller tab's `sessionStorage`). A matching token takes the slot from an older
+  connection (refresh, duplicated tab), whose `SendState` is then refused
+  ([ADR 0011](docs/adr/0011-controller-token.md)). Auth0 was built then removed for a different future approach
   — see `docs/adr/0003-remove-auth0.md`; don't reintroduce it.
 - **Deferred:** the rest of the SaaS roadmap (persistence/profiles, Stripe,
   scale-out, accounts). Full list in `docs/roadmap.md`.

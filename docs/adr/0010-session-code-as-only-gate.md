@@ -1,6 +1,8 @@
 # 0010 — The session code is the only gate
 
-**Status:** accepted (2026-12-06; recorded 2026-12-07)
+**Status:** superseded in part by [ADR 0011](0011-controller-token.md) (2026-12-07): the code now admits the client only; the controller role needs a controller token.
+
+Originally accepted 2026-12-06; recorded 2026-12-07.
 
 ## Context
 

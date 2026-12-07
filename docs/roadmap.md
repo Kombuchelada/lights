@@ -53,7 +53,8 @@ item below.
   session lingers in memory until something next looks it up. Scale-out / a
   durable store is the persistence + scale work below.
 - **No accounts or authentication.** Anyone who can reach the controller can
-  start a session, and the session code is the only gate on both roles. Auth0 was
+  start a session; the session code admits the client, and the controller role
+  needs the creator's controller token (`docs/protocol.md`). Auth0 was
   removed ([ADR 0003](adr/0003-remove-auth0.md)); a different approach comes
   later. CORS is an env-driven allowlist (`Cors__AllowedOrigins`).
 

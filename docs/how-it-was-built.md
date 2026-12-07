@@ -151,9 +151,10 @@ carrying code, config and a tenant for a feature production didn't use.
 
 Removing it also made the real access model explicit: the 6-character session
 code is the only gate ([ADR 0010](adr/0010-session-code-as-only-gate.md)), and
-anyone who has the code can take the controller role. Issue
-[#25](https://github.com/Kombuchelada/lights/issues/25) plans a controller
-secret, so that the code alone only gets the client role.
+anyone who had the code could take the controller role. Issue
+[#25](https://github.com/Kombuchelada/lights/issues/25) closed that with a
+controller token, so the code alone now only gets the client role
+([ADR 0011](adr/0011-controller-token.md)).
 
 ## Example 3: the current round of work
 
