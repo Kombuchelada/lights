@@ -1,6 +1,6 @@
 #!/bin/bash
 # pre-commit: keep committed Angular SCSS lint-clean so CI's `lint:css` (the
-# design-token gate, see CLAUDE.md → Conventions) never goes red after a push.
+# design-token gate, see AGENTS.md → Conventions) never goes red after a push.
 #
 # Auto-fixes the formatting rules stylelint can fix (e.g. rule-empty-line-before)
 # on the *staged* .scss files and re-stages them, then blocks the commit only if
