@@ -1,7 +1,7 @@
 #!/bin/bash
 # pre-commit: keep staged files Prettier-formatted and committed Angular SCSS
 # lint-clean, so CI's `Format (Prettier)` job and `lint:css` (the design-token
-# gate, see CLAUDE.md → Conventions) never go red after a push.
+# gate, see AGENTS.md → Conventions) never go red after a push.
 #
 # Prettier: runs `--write` on the staged files it covers (it skips what
 # .prettierignore lists and types it has no parser for) and re-stages them.
