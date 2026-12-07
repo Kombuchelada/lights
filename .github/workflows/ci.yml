@@ -5,8 +5,8 @@ name: CI
 # deploy. With Railway's "Wait for CI" on for each service, a push to `main`
 # deploys only after every workflow run on that commit succeeds; a red or
 # cancelled run skips that commit's deploy. That toggle is a per-service
-# dashboard setting and is still OFF until switched on, so until then deploys
-# ignore CI. Setup and caveats: docs/deployment.md#deploys-wait-for-green-ci
+# dashboard setting, ON for all three services since 2026-12-07. Setup and
+# caveats: docs/deployment.md#deploys-wait-for-green-ci
 on:
   push:
     branches: [main]
