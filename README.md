@@ -80,13 +80,13 @@ The server is authoritative: every `LightState` passes through
 `ProtocolLimits.Sanitize`. The wire contract is versioned, and `v2` is a strict
 superset of `v1`. See [`docs/protocol.md`](docs/protocol.md).
 
-| Path | What it is |
-|---|---|
-| [`server/`](server) | ASP.NET Core (.NET 10) minimal API + SignalR hub. `Lumessa.Core` holds the domain (DTOs, limits, sessions); `Lumessa.Api.Tests` holds the xUnit tests. |
-| [`apps/management/`](apps/management) | The controller: Angular 21, zoneless and signal-based, using token-based SCSS ([design system](docs/design-system.md)). |
-| [`apps/client/`](apps/client) | The client: vanilla TypeScript + Vite PWA with a canvas renderer. |
-| [`packages/protocol/`](packages/protocol) | Shared TypeScript protocol types and limits, mirroring the C# DTOs. The apps consume it through a path alias, so it needs no build step. |
-| [`docs/`](docs) | Architecture, protocol, roadmap, testing, deployment, and ADRs. |
+| Path                                      | What it is                                                                                                                                             |
+| ----------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| [`server/`](server)                       | ASP.NET Core (.NET 10) minimal API + SignalR hub. `Lumessa.Core` holds the domain (DTOs, limits, sessions); `Lumessa.Api.Tests` holds the xUnit tests. |
+| [`apps/management/`](apps/management)     | The controller: Angular 21, zoneless and signal-based, using token-based SCSS ([design system](docs/design-system.md)).                                |
+| [`apps/client/`](apps/client)             | The client: vanilla TypeScript + Vite PWA with a canvas renderer.                                                                                      |
+| [`packages/protocol/`](packages/protocol) | Shared TypeScript protocol types and limits, mirroring the C# DTOs. The apps consume it through a path alias, so it needs no build step.               |
+| [`docs/`](docs)                           | Architecture, protocol, roadmap, testing, deployment, and ADRs.                                                                                        |
 
 ## Getting started
 
@@ -129,23 +129,23 @@ service. Pushes to `main` deploy automatically. See
 [`docs/deployment.md`](docs/deployment.md) and
 [ADR 0001](docs/adr/0001-hosting-on-railway.md).
 
-| Service | URL |
-|---|---|
-| Controller | <https://app.lumessa.xyz> |
-| Client | <https://join.lumessa.xyz> |
+| Service    | URL                        |
+| ---------- | -------------------------- |
+| Controller | <https://app.lumessa.xyz>  |
+| Client     | <https://join.lumessa.xyz> |
 
 ## Documentation
 
-| Doc | Covers |
-|---|---|
-| [Architecture](docs/architecture.md) | Components, pairing and session lifecycle, design principles |
-| [Protocol](docs/protocol.md) | The hub methods and events, `LightState`, limits, and versioning |
-| [Roadmap](docs/roadmap.md) | What's built, what's next, and what's deferred |
-| [Testing](docs/testing.md) | HTTPS/LAN setup for real devices and the manual test scripts |
-| [Accessibility](docs/accessibility.md) | The audit findings and the a11y checklist |
-| [Design system](docs/design-system.md) | Controller tokens and how stylelint enforces them |
-| [Releasing](docs/releasing.md) | Versioning, cutting a release, and the release workflow ([changelog](CHANGELOG.md)) |
-| [Glossary](CONTEXT.md) | Domain vocabulary |
+| Doc                                    | Covers                                                                              |
+| -------------------------------------- | ----------------------------------------------------------------------------------- |
+| [Architecture](docs/architecture.md)   | Components, pairing and session lifecycle, design principles                        |
+| [Protocol](docs/protocol.md)           | The hub methods and events, `LightState`, limits, and versioning                    |
+| [Roadmap](docs/roadmap.md)             | What's built, what's next, and what's deferred                                      |
+| [Testing](docs/testing.md)             | HTTPS/LAN setup for real devices and the manual test scripts                        |
+| [Accessibility](docs/accessibility.md) | The audit findings and the a11y checklist                                           |
+| [Design system](docs/design-system.md) | Controller tokens and how stylelint enforces them                                   |
+| [Releasing](docs/releasing.md)         | Versioning, cutting a release, and the release workflow ([changelog](CHANGELOG.md)) |
+| [Glossary](CONTEXT.md)                 | Domain vocabulary                                                                   |
 
 ## Security
 

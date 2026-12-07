@@ -1,17 +1,17 @@
 # Deployment — Lumessa on Railway
 
-Phase-1 hosting runbook. The *why* is in [`adr/0001-hosting-on-railway.md`](adr/0001-hosting-on-railway.md).
+Phase-1 hosting runbook. The _why_ is in [`adr/0001-hosting-on-railway.md`](adr/0001-hosting-on-railway.md).
 
 ## Topology
 
 One Railway **project**, three **services**, all built from this repo (build
 context = repo root; each service sets `RAILWAY_DOCKERFILE_PATH`):
 
-| Service | Dockerfile | Public? | URL |
-|---|---|---|---|
-| `lights-server` | `server/Dockerfile` | private | `lights-server.railway.internal:8080` (no public domain) |
-| `lights-management` | `apps/management/Dockerfile` | public | `app.lumessa.xyz` |
-| `lights-client` | `apps/client/Dockerfile` | public | `join.lumessa.xyz` |
+| Service             | Dockerfile                   | Public? | URL                                                      |
+| ------------------- | ---------------------------- | ------- | -------------------------------------------------------- |
+| `lights-server`     | `server/Dockerfile`          | private | `lights-server.railway.internal:8080` (no public domain) |
+| `lights-management` | `apps/management/Dockerfile` | public  | `app.lumessa.xyz`                                        |
+| `lights-client`     | `apps/client/Dockerfile`     | public  | `join.lumessa.xyz`                                       |
 
 The two front-ends run **Caddy**, which serves the static bundle and
 reverse-proxies `/api` + `/hubs` to the server over Railway's private network.
@@ -22,6 +22,7 @@ it's reached privately at `lights-server.railway.internal:8080`.
 ## Service configuration (variables)
 
 **`lights-server`**
+
 - `ASPNETCORE_URLS=http://[::]:8080` — bind IPv6 so both the public edge and the
   private network reach it; fixed port keeps the private origin stable.
 - `Client__BaseUrl=https://join.lumessa.xyz` — used to build the QR/join URL
@@ -31,6 +32,7 @@ it's reached privately at `lights-server.railway.internal:8080`.
 - Networking: target port **8080**; healthcheck path `/healthz`.
 
 **`lights-management`** and **`lights-client`**
+
 - `SERVER_ORIGIN=http://lights-server.railway.internal:8080` — Caddy's proxy target.
 - `RAILWAY_DOCKERFILE_PATH=apps/management/Dockerfile` / `apps/client/Dockerfile`
 - `$PORT` is injected by Railway; Caddy listens on it (see each `Caddyfile`).
@@ -98,17 +100,17 @@ Namecheap **ALIAS** record) whose Caddy 301-redirects it to `app.lumessa.xyz`.
 
 For each public service: Railway → service → Settings → Networking → **Custom
 Domain** → enter `app.lumessa.xyz` (resp. `join.lumessa.xyz`). Railway shows a
-**CNAME target *and* a `_railway-verify` TXT record** — add **both** in Namecheap
+**CNAME target _and_ a `_railway-verify` TXT record** — add **both** in Namecheap
 (Advanced DNS → Host Records; the Host field takes only the left label):
 
-| Host | Type | Value | Purpose |
-|---|---|---|---|
-| `app` | CNAME | *(target Railway shows for lights-management)* | controller |
-| `join` | CNAME | *(target Railway shows for lights-client)* | client PWA |
-| `_railway-verify.app` | TXT | `railway-verify=…` *(Railway shows it)* | domain verification |
-| `_railway-verify.join` | TXT | `railway-verify=…` *(Railway shows it)* | domain verification |
-| `@` | ALIAS | *(CNAME target Railway shows for `lumessa.xyz` on lights-management)* | apex → Caddy 301 → controller |
-| `_railway-verify` | TXT | `railway-verify=…` *(Railway shows it)* | apex domain verification |
+| Host                   | Type  | Value                                                                 | Purpose                       |
+| ---------------------- | ----- | --------------------------------------------------------------------- | ----------------------------- |
+| `app`                  | CNAME | _(target Railway shows for lights-management)_                        | controller                    |
+| `join`                 | CNAME | _(target Railway shows for lights-client)_                            | client PWA                    |
+| `_railway-verify.app`  | TXT   | `railway-verify=…` _(Railway shows it)_                               | domain verification           |
+| `_railway-verify.join` | TXT   | `railway-verify=…` _(Railway shows it)_                               | domain verification           |
+| `@`                    | ALIAS | _(CNAME target Railway shows for `lumessa.xyz` on lights-management)_ | apex → Caddy 301 → controller |
+| `_railway-verify`      | TXT   | `railway-verify=…` _(Railway shows it)_                               | apex domain verification      |
 
 **Delete Namecheap's default parking records first** (`www` CNAME →
 `parkingpage.namecheap.com` and any apex `A`/URL-redirect record), or they
@@ -120,11 +122,11 @@ them. `www` is unset — Railway's plan caps custom domains at two per service. 
 After `join.lumessa.xyz` is live, set the server's
 `Client__BaseUrl=https://join.lumessa.xyz` so QR codes point at the real domain.
 
-> **Adding *and* removing domains is dashboard-only** — the Railway MCP/agent has
+> **Adding _and_ removing domains is dashboard-only** — the Railway MCP/agent has
 > no tool to manage domains, so it can't mint CNAME targets or delete the default
 > `*.up.railway.app` domains. Removing the defaults is safe: the front-ends reach
 > the server over private networking and join URLs come from `Client__BaseUrl`.
-> (You *can* verify DNS from a shell — `dig @dns1.registrar-servers.com app.lumessa.xyz`
+> (You _can_ verify DNS from a shell — `dig @dns1.registrar-servers.com app.lumessa.xyz`
 > hits Namecheap's authoritative NS directly, bypassing propagation.)
 
 ## Let an agent drive it (Railway MCP)

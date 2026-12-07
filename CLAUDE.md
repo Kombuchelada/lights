@@ -6,6 +6,7 @@ Eventual SaaS (accounts, Stripe, profiles, folders) — deferred; Phase 1 is the
 working light-control prototype.
 
 ## Layout
+
 - `server/` — ASP.NET Core (net10.0) minimal API + **SignalR** `ControlHub`; `Lumessa.Core` (DTOs, limits, sessions), `Lumessa.Api.Tests` (xUnit).
 - `apps/management/` — Angular 21 **zoneless, signals** controller.
 - `apps/client/` — vanilla TS + Vite **PWA**, pure-black canvas renderer.
@@ -18,14 +19,17 @@ working light-control prototype.
 - Public repo, **all rights reserved** (`LICENSE`); `SECURITY.md` routes reports to private advisories.
 
 ## Run (dev)
+
 ```
 cd server && dotnet run --project Lumessa.Api      # http :5000, https :5001
 cd apps/management && npm start                   # :4200, proxies → :5000
 cd apps/client && npm run dev                      # :5173, proxies → :5000
 ```
+
 Controller "Start session" → 6-char code → client joins by code or `?code=`.
 
 ## Key facts / gotchas
+
 - **.NET install:** `dot.net`/`aka.ms` are network-blocked; install SDK from
   `packages.microsoft.com` via apt (`dotnet-sdk-10.0`). NuGet (`api.nuget.org`) is reachable.
 - Drop to `net9.0` in the `.csproj`s if only .NET 9 is installed.
@@ -51,6 +55,7 @@ Controller "Start session" → 6-char code → client joins by code or `?code=`.
 - `pkill -f "Lumessa.Api"` self-matches the shell if the pattern is in the script — kill by port (`fuser -k 5000/tcp`) instead.
 
 ## Conventions
+
 - **Branching:** `main` is the source of truth (and the deploy trunk). Work on the
   per-session `claude/*` branch, which the SessionStart hook fast-forwards to
   `origin/main` at the start of every session (`.claude/hooks/session-start.sh`,
@@ -69,6 +74,7 @@ Controller "Start session" → 6-char code → client joins by code or `?code=`.
   single-tool renderer.
 
 ## Status
+
 - ✅ **M0** scaffold + docs + protocol. ✅ **M1** realtime core. ✅ **Phase-1
   control surface (M2–M6):** client renderer/PWA; controller RGB sliders + channel
   lock, wavelength (nm) picker, brightness/size, X/Y position, flicker + high-risk
@@ -109,6 +115,7 @@ Controller "Start session" → 6-char code → client joins by code or `?code=`.
   scale-out, accounts). Full list in `docs/roadmap.md`.
 
 ## Deployed (live on Railway)
+
 - ✅ **Live in production** on Railway (runbook: `docs/deployment.md`; decision: `docs/adr/0001-hosting-on-railway.md`). US "color" spelling throughout.
   - Controller: https://app.lumessa.xyz
   - Client (PWA): https://join.lumessa.xyz
@@ -116,4 +123,4 @@ Controller "Start session" → 6-char code → client joins by code or `?code=`.
   - Server: private (`lights-server.railway.internal:8080`); front-ends run **Caddy** proxying `/api`+`/hubs` over private networking (same-origin, no CORS).
 - **Deploys are Railway-native:** push to **`main`** → all three services auto-rebuild, once CI is green when Railway's **Wait for CI** is on for them (a dashboard toggle; `docs/deployment.md` → Deploys wait for green CI). Keep `main` aligned with the dev branch (`git branch -f main HEAD && git push origin main`). `.github/workflows/ci.yml` doesn't deploy; a red run on `main` skips that commit's deploy.
 - **Railway MCP** is wired via `.mcp.json` (`https://mcp.railway.com`). On a new machine, authenticate once with `/mcp` → `railway` (OAuth, interactive client only). Project `lights` = `557f1afb-43e1-4dea-b4e3-6eb1878557c7`.
-- **Caddyfile gotcha:** proxy `/api`+`/hubs` via `handle {}` blocks *before* the SPA `try_files` fallback, or API calls get rewritten to `index.html` (405). See the Caddyfiles' comments.
+- **Caddyfile gotcha:** proxy `/api`+`/hubs` via `handle {}` blocks _before_ the SPA `try_files` fallback, or API calls get rewritten to `index.html` (405). See the Caddyfiles' comments.

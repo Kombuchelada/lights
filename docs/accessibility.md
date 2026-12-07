@@ -21,11 +21,11 @@ pass added:
 
 White on the dark-theme accent `#3b82f6` measured **3.68:1**, below the 4.5:1
 AA threshold for normal text. This affected every filled control: the
-**Start session** button and the *on* state of the segmented controls (theme
+**Start session** button and the _on_ state of the segmented controls (theme
 toggle, channel lock).
 
 The accent also serves as **link/label text on the dark background**, where it
-must stay *light* (`accent on panel` = 4.80:1) — so darkening the single token
+must stay _light_ (`accent on panel` = 4.80:1) — so darkening the single token
 would have traded one failure for another. Fix: a dedicated **`--accent-fill`**
 token (`#2563eb`, white = **5.17:1**) for filled surfaces, leaving `--accent`
 light for text. See `styles.scss`.
@@ -78,6 +78,7 @@ reflex (e.g. hitting Enter), and keeps the modal operable without a pointer.
 Re-run when touching the control surface. Verify in **both** themes.
 
 **Keyboard**
+
 - [ ] Tab reaches every control in a sensible order; nothing is trapped.
 - [ ] Each segmented control (theme, channel lock) is a **single** tab stop;
       arrow keys move and change selection; Home/End jump to ends.
@@ -86,6 +87,7 @@ Re-run when touching the control surface. Verify in **both** themes.
 - [ ] Client: the consent dialog takes focus on open and Escape declines.
 
 **Screen reader** (VoiceOver / NVDA)
+
 - [ ] Every slider announces its name and value (e.g. "Red channel, 128").
 - [ ] Color swatches announce their name; the wavelength slider announces nm.
 - [ ] Connecting / connected / reconnecting is announced as it changes.
@@ -94,6 +96,7 @@ Re-run when touching the control surface. Verify in **both** themes.
 - [ ] The preview box is **not** announced (it is `aria-hidden`).
 
 **Visual / contrast**
+
 - [ ] Text and UI contrast pass AA in light and dark (re-check if tokens change).
 - [ ] `prefers-reduced-motion` is honored client-side (flicker rendering).
 - [ ] Layout is usable at 200% zoom and on a narrow (≤520px) viewport.

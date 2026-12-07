@@ -17,7 +17,12 @@ import { toCanvas } from 'qrcode';
 @Component({
   selector: 'app-qr',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  template: `<canvas #cv class="qr" role="img" [attr.aria-label]="'QR code linking to ' + value()"></canvas>`,
+  template: `<canvas
+    #cv
+    class="qr"
+    role="img"
+    [attr.aria-label]="'QR code linking to ' + value()"
+  ></canvas>`,
   styles: `
     .qr {
       width: 168px;

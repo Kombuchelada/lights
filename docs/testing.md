@@ -30,12 +30,12 @@ APIs silently no-op. So for a faithful device test, use HTTPS.
 
 Pick the option that matches what you're testing:
 
-| Option | Use when | Secure context |
-|--------|----------|----------------|
-| **A. Live Railway deploy** | Verifying the shipped build on a device | ✅ (real cert) |
-| **B. LAN + mkcert cert** | Iterating on local changes against a device | ✅ (trusted dev cert) |
-| **C. HTTPS tunnel** | Local changes, can't install a cert on the phone | ✅ (tunnel cert) |
-| LAN over plain HTTP | Quick realtime check only (no PWA/wake-lock) | ❌ |
+| Option                     | Use when                                         | Secure context        |
+| -------------------------- | ------------------------------------------------ | --------------------- |
+| **A. Live Railway deploy** | Verifying the shipped build on a device          | ✅ (real cert)        |
+| **B. LAN + mkcert cert**   | Iterating on local changes against a device      | ✅ (trusted dev cert) |
+| **C. HTTPS tunnel**        | Local changes, can't install a cert on the phone | ✅ (tunnel cert)      |
+| LAN over plain HTTP        | Quick realtime check only (no PWA/wake-lock)     | ❌                    |
 
 ---
 
@@ -119,20 +119,22 @@ Run on the device. Capture the build under test (`git rev-parse --short HEAD`)
 with results.
 
 ### 1. Join + solid color
+
 1. Controller: **Start session** → a 6-char code + QR appear.
 2. Phone — join three ways, all should work:
    - scan the QR with the phone's native camera (opens the client at `?code=`);
    - in the client (incl. when **installed as a PWA**), tap **📷 Scan QR code**,
      grant camera permission, and point at the controller's QR;
    - or type the code manually.
-   The in-app scanner needs a secure context (camera permission) — the button is
-   hidden on insecure origins; denying permission falls back to manual entry.
+     The in-app scanner needs a secure context (camera permission) — the button is
+     hidden on insecure origins; denying permission falls back to manual entry.
 3. Controller shows **● Client connected**; the client canvas goes live.
 4. Drag RGB / a preset / the wavelength slider → the headset color tracks it
    in realtime (sub-100ms feel).
 5. Brightness, size, and X/Y position all mirror on the device.
 
 ### 2. Secure-context features (device)
+
 1. Client: tap the canvas → it goes **fullscreen** and the screen **stays awake**
    for the length of the session (Wake Lock).
 2. Background the app and return → it re-acquires the wake lock.
@@ -140,6 +142,7 @@ with results.
    standalone (service worker registered — Option A/B/C only, not plain HTTP).
 
 ### 3. Flicker safety gate
+
 1. Controller: raise **Flicker** above 0 → caution warning; into the high-risk
    band → the stronger warning.
 2. First time flicker > 0 reaches the client, the **consent modal** appears.
@@ -149,6 +152,7 @@ with results.
    damped per the renderer's reduced-motion handling.
 
 ### 4. Reconnection / resync (the M6 path on hardware)
+
 1. With a live session, toggle the phone's Wi-Fi off briefly.
 2. Controller status → **reconnecting**; client shows the reconnecting state.
 3. Restore Wi-Fi → both return to **connected** and the client **resyncs** to
@@ -157,6 +161,7 @@ with results.
 5. End the session → client shows "Session ended".
 
 ### 5. Theming + a11y spot-check
+
 - Toggle controller theme (system / light / dark) — see
   [`accessibility.md`](accessibility.md) for the full keyboard + screen-reader
   checklist; at minimum confirm both themes are legible on the device.
@@ -168,6 +173,6 @@ with results.
 Record device + browser + build + pass/fail per script. A run is "M7 complete"
 when scripts 1–4 pass on at least one iOS and one Android device.
 
-| Date | Device / OS / Browser | Build | Scripts 1–5 | Notes |
-|------|-----------------------|-------|-------------|-------|
-| 2026-05-29 | Maintainer manual run (device not recorded) | `0921d47` | Pass | Full end-to-end manual verification of the Phase 1–3 surfaces — realtime control, stereo render, flicker/consent gate, **KITT sweep**, **echo-back delivery confirmation**, **color memory slots**, **±1 fine-step**, and the **fuller preset palette**. All working. |
+| Date       | Device / OS / Browser                       | Build     | Scripts 1–5 | Notes                                                                                                                                                                                                                                                                 |
+| ---------- | ------------------------------------------- | --------- | ----------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 2026-05-29 | Maintainer manual run (device not recorded) | `0921d47` | Pass        | Full end-to-end manual verification of the Phase 1–3 surfaces — realtime control, stereo render, flicker/consent gate, **KITT sweep**, **echo-back delivery confirmation**, **color memory slots**, **±1 fine-step**, and the **fuller preset palette**. All working. |

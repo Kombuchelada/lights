@@ -76,8 +76,8 @@ export class ViewService {
     try {
       const raw = localStorage.getItem(COLLAPSED_KEY);
       if (raw) {
-        const ids = (JSON.parse(raw) as unknown[]).filter(
-          (v): v is CardId => CARD_IDS.includes(v as CardId),
+        const ids = (JSON.parse(raw) as unknown[]).filter((v): v is CardId =>
+          CARD_IDS.includes(v as CardId),
         );
         return new Set(ids);
       }
