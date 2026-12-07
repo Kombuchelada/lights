@@ -12,6 +12,11 @@
 
 <p align="center">
   <a href="https://github.com/Kombuchelada/lights/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/Kombuchelada/lights/actions/workflows/ci.yml/badge.svg" /></a>
+  <a href="https://github.com/Kombuchelada/lights/releases"><img alt="Release" src="https://img.shields.io/github/v/release/Kombuchelada/lights?sort=semver" /></a>
+  <a href="#checks"><img alt="Lint: ESLint" src="https://img.shields.io/badge/lint-ESLint-4B32C3?logo=eslint&logoColor=white" /></a>
+  <a href="#checks"><img alt="Code style: Prettier" src="https://img.shields.io/badge/code_style-Prettier-F7B93E?logo=prettier&logoColor=white" /></a>
+  <a href="#checks"><img alt="C# style: dotnet format" src="https://img.shields.io/badge/C%23_style-dotnet_format-512BD4?logo=dotnet&logoColor=white" /></a>
+  <a href="#checks"><img alt="Workflows: actionlint" src="https://img.shields.io/badge/workflows-actionlint-2088FF?logo=githubactions&logoColor=white" /></a>
   <img alt=".NET 10" src="https://img.shields.io/badge/.NET-10-512BD4?logo=dotnet&logoColor=white" />
   <img alt="Angular 21" src="https://img.shields.io/badge/Angular-21-DD0031?logo=angular&logoColor=white" />
   <img alt="SignalR" src="https://img.shields.io/badge/realtime-SignalR-0078D4" />
@@ -79,13 +84,13 @@ The server is authoritative: every `LightState` passes through
 `ProtocolLimits.Sanitize`. The wire contract is versioned, and `v2` is a strict
 superset of `v1`. See [`docs/protocol.md`](docs/protocol.md).
 
-| Path | What it is |
-|---|---|
-| [`server/`](server) | ASP.NET Core (.NET 10) minimal API + SignalR hub. `Lumessa.Core` holds the domain (DTOs, limits, sessions); `Lumessa.Api.Tests` holds the xUnit tests. |
-| [`apps/management/`](apps/management) | The controller: Angular 21, zoneless and signal-based, using token-based SCSS ([design system](docs/design-system.md)). |
-| [`apps/client/`](apps/client) | The client: vanilla TypeScript + Vite PWA with a canvas renderer. |
-| [`packages/protocol/`](packages/protocol) | Shared TypeScript protocol types and limits, mirroring the C# DTOs. The apps consume it through a path alias, so it needs no build step. |
-| [`docs/`](docs) | Architecture, protocol, roadmap, testing, deployment, and ADRs. |
+| Path                                      | What it is                                                                                                                                             |
+| ----------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| [`server/`](server)                       | ASP.NET Core (.NET 10) minimal API + SignalR hub. `Lumessa.Core` holds the domain (DTOs, limits, sessions); `Lumessa.Api.Tests` holds the xUnit tests. |
+| [`apps/management/`](apps/management)     | The controller: Angular 21, zoneless and signal-based, using token-based SCSS ([design system](docs/design-system.md)).                                |
+| [`apps/client/`](apps/client)             | The client: vanilla TypeScript + Vite PWA with a canvas renderer.                                                                                      |
+| [`packages/protocol/`](packages/protocol) | Shared TypeScript protocol types and limits, mirroring the C# DTOs. The apps consume it through a path alias, so it needs no build step.               |
+| [`docs/`](docs)                           | Architecture, protocol, roadmap, testing, deployment, and ADRs.                                                                                        |
 
 ## Getting started
 
@@ -120,6 +125,25 @@ cd apps/client && npm run build                  # client typecheck + build
 
 CI runs all of these on every push and pull request.
 
+### Checks
+
+Lint and format checks, each its own job or step in CI (the CI badge above is their combined
+status):
+
+```bash
+npm install                                      # once, at the repo root: Prettier
+npm run format:check                             # Prettier: TS, HTML, CSS, JSON, Markdown, YAML
+npm run format                                   # ...and fix it
+npm run lint                                     # ESLint in protocol, client, and controller
+cd apps/management && npm run lint               # ESLint, one package (also apps/client, packages/protocol)
+dotnet format server/Lumessa.sln --verify-no-changes   # C# style (drop the flag to fix)
+docker run --rm -v "$PWD:/repo" -w /repo rhysd/actionlint:1.7.12 -color   # workflows
+```
+
+The pre-commit hook (`.githooks/pre-commit`, on via `git config core.hooksPath .githooks`)
+runs Prettier on staged files and re-stages them, so formatting rarely reaches CI. `git blame`
+skips the one-time reformat with `git config blame.ignoreRevsFile .git-blame-ignore-revs`.
+
 ## Deployment
 
 Production runs on [Railway](https://railway.com) as three services. Two Caddy
@@ -128,22 +152,23 @@ service. Pushes to `main` deploy automatically. See
 [`docs/deployment.md`](docs/deployment.md) and
 [ADR 0001](docs/adr/0001-hosting-on-railway.md).
 
-| Service | URL |
-|---|---|
-| Controller | <https://app.lumessa.xyz> |
-| Client | <https://join.lumessa.xyz> |
+| Service    | URL                        |
+| ---------- | -------------------------- |
+| Controller | <https://app.lumessa.xyz>  |
+| Client     | <https://join.lumessa.xyz> |
 
 ## Documentation
 
-| Doc | Covers |
-|---|---|
-| [Architecture](docs/architecture.md) | Components, pairing and session lifecycle, design principles |
-| [Protocol](docs/protocol.md) | The hub methods and events, `LightState`, limits, and versioning |
-| [Roadmap](docs/roadmap.md) | What's built, what's next, and what's deferred |
-| [Testing](docs/testing.md) | HTTPS/LAN setup for real devices and the manual test scripts |
-| [Accessibility](docs/accessibility.md) | The audit findings and the a11y checklist |
-| [Design system](docs/design-system.md) | Controller tokens and how stylelint enforces them |
-| [Glossary](CONTEXT.md) | Domain vocabulary |
+| Doc                                    | Covers                                                                              |
+| -------------------------------------- | ----------------------------------------------------------------------------------- |
+| [Architecture](docs/architecture.md)   | Components, pairing and session lifecycle, design principles                        |
+| [Protocol](docs/protocol.md)           | The hub methods and events, `LightState`, limits, and versioning                    |
+| [Roadmap](docs/roadmap.md)             | What's built, what's next, and what's deferred                                      |
+| [Testing](docs/testing.md)             | HTTPS/LAN setup for real devices and the manual test scripts                        |
+| [Accessibility](docs/accessibility.md) | The audit findings and the a11y checklist                                           |
+| [Design system](docs/design-system.md) | Controller tokens and how stylelint enforces them                                   |
+| [Releasing](docs/releasing.md)         | Versioning, cutting a release, and the release workflow ([changelog](CHANGELOG.md)) |
+| [Glossary](CONTEXT.md)                 | Domain vocabulary                                                                   |
 
 ## Security
 

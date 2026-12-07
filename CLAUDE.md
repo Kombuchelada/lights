@@ -6,23 +6,30 @@ Eventual SaaS (accounts, Stripe, profiles, folders) — deferred; Phase 1 is the
 working light-control prototype.
 
 ## Layout
+
 - `server/` — ASP.NET Core (net10.0) minimal API + **SignalR** `ControlHub`; `Lumessa.Core` (DTOs, limits, sessions), `Lumessa.Api.Tests` (xUnit).
 - `apps/management/` — Angular 21 **zoneless, signals** controller.
 - `apps/client/` — vanilla TS + Vite **PWA**, pure-black canvas renderer.
 - `packages/protocol/` — shared TS types/limits; **mirrors the C# DTOs**.
 - `docs/architecture.md`, `docs/protocol.md`, `docs/roadmap.md` — design, wire contract, feature roadmap (read these).
 - `docs/deployment.md`, `docs/adr/` — Railway hosting runbook + architecture decision records.
+- `CHANGELOG.md`, `docs/releasing.md` — the version is the root `package.json` `version`; a `vX.Y.Z`
+  tag runs `release.yml` (checks via `scripts/release-notes.mjs`, then a GitHub Release). Add
+  user-visible changes under `[Unreleased]`. Never push a `v*` tag unless asked.
 - Public repo, **all rights reserved** (`LICENSE`); `SECURITY.md` routes reports to private advisories.
 
 ## Run (dev)
+
 ```
 cd server && dotnet run --project Lumessa.Api      # http :5000, https :5001
 cd apps/management && npm start                   # :4200, proxies → :5000
 cd apps/client && npm run dev                      # :5173, proxies → :5000
 ```
+
 Controller "Start session" → 6-char code → client joins by code or `?code=`.
 
 ## Key facts / gotchas
+
 - **.NET install:** `dot.net`/`aka.ms` are network-blocked; install SDK from
   `packages.microsoft.com` via apt (`dotnet-sdk-10.0`). NuGet (`api.nuget.org`) is reachable.
 - Drop to `net9.0` in the `.csproj`s if only .NET 9 is installed.
@@ -48,6 +55,7 @@ Controller "Start session" → 6-char code → client joins by code or `?code=`.
 - `pkill -f "Lumessa.Api"` self-matches the shell if the pattern is in the script — kill by port (`fuser -k 5000/tcp`) instead.
 
 ## Conventions
+
 - **Branching:** `main` is the source of truth (and the deploy trunk). Work on the
   per-session `claude/*` branch, which the SessionStart hook fast-forwards to
   `origin/main` at the start of every session (`.claude/hooks/session-start.sh`,
@@ -64,8 +72,15 @@ Controller "Start session" → 6-char code → client joins by code or `?code=`.
   SCSS and re-stages it, so formatting lapses never reach CI; if it can't
   auto-fix, it blocks the commit. The client PWA is out of scope — it's a thin
   single-tool renderer.
+- **Lint/format:** ESLint per package (`npm run lint`; root `npm run lint` runs
+  all three), Prettier repo-wide from the root install (`npm run format:check` /
+  `format`; config `.prettierrc`), `dotnet format` for `server/`, actionlint for
+  workflows: each is its own CI job/step; commands in README → Checks. The
+  pre-commit hook also runs Prettier on fully staged files and re-stages them.
+  Mechanical reformat commits go in `.git-blame-ignore-revs`.
 
 ## Status
+
 - ✅ **M0** scaffold + docs + protocol. ✅ **M1** realtime core. ✅ **Phase-1
   control surface (M2–M6):** client renderer/PWA; controller RGB sliders + channel
   lock, wavelength (nm) picker, brightness/size, X/Y position, flicker + high-risk
@@ -106,11 +121,12 @@ Controller "Start session" → 6-char code → client joins by code or `?code=`.
   scale-out, accounts). Full list in `docs/roadmap.md`.
 
 ## Deployed (live on Railway)
+
 - ✅ **Live in production** on Railway (runbook: `docs/deployment.md`; decision: `docs/adr/0001-hosting-on-railway.md`). US "color" spelling throughout.
   - Controller: https://app.lumessa.xyz
   - Client (PWA): https://join.lumessa.xyz
   - Apex `https://lumessa.xyz` 301-redirects to the controller — a custom domain on lights-management (Namecheap **ALIAS**) redirected by its Caddyfile; Namecheap's URL-redirect record is HTTP-only, don't use it. Custom domains on **Namecheap** (BasicDNS); see `docs/deployment.md` for the DNS records. The `*-production.up.railway.app` defaults are retired in favor of these.
   - Server: private (`lights-server.railway.internal:8080`); front-ends run **Caddy** proxying `/api`+`/hubs` over private networking (same-origin, no CORS).
-- **Deploys are Railway-native:** push to **`main`** → all three services auto-rebuild. Keep `main` aligned with the dev branch (`git branch -f main HEAD && git push origin main`). `.github/workflows/ci.yml` is a non-blocking gate (does not deploy).
+- **Deploys are Railway-native:** push to **`main`** → all three services auto-rebuild. Railway's **Wait for CI** is on for all three services (a dashboard toggle; see `docs/deployment.md` → Deploys wait for green CI), so they rebuild only after CI is green. Keep `main` aligned with the dev branch (`git branch -f main HEAD && git push origin main`). `.github/workflows/ci.yml` doesn't deploy; with the toggle on, a red run on `main` skips that commit's deploy.
 - **Railway MCP** is wired via `.mcp.json` (`https://mcp.railway.com`). On a new machine, authenticate once with `/mcp` → `railway` (OAuth, interactive client only). Project `lights` = `557f1afb-43e1-4dea-b4e3-6eb1878557c7`.
-- **Caddyfile gotcha:** proxy `/api`+`/hubs` via `handle {}` blocks *before* the SPA `try_files` fallback, or API calls get rewritten to `index.html` (405). See the Caddyfiles' comments.
+- **Caddyfile gotcha:** proxy `/api`+`/hubs` via `handle {}` blocks _before_ the SPA `try_files` fallback, or API calls get rewritten to `index.html` (405). See the Caddyfiles' comments.

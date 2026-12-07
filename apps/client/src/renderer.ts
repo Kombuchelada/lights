@@ -151,7 +151,8 @@ export class Renderer {
     const s = this.state;
     let { x, y } = s.shape;
     if (this.sweeping() && s.sweep) {
-      const offset = s.sweep.range * Math.sin((performance.now() / 1000) * s.sweep.hz * 2 * Math.PI);
+      const offset =
+        s.sweep.range * Math.sin((performance.now() / 1000) * s.sweep.hz * 2 * Math.PI);
       if (s.sweep.axis === 'y') y = Math.min(1, Math.max(0, y + offset));
       else x = Math.min(1, Math.max(0, x + offset));
     }
@@ -195,8 +196,22 @@ export class Renderer {
     const cy = h / 2 + offY;
 
     // Left pane shifts left, right pane right (positive eye-distance = divergence).
-    this.drawPane(0 + paneW / 2 + offX - edist, cy, ring, dotR, s.left?.positions ?? 0, s.left?.rotationDeg ?? 0);
-    this.drawPane(paneW + paneW / 2 + offX + edist, cy, ring, dotR, s.right?.positions ?? 0, s.right?.rotationDeg ?? 0);
+    this.drawPane(
+      0 + paneW / 2 + offX - edist,
+      cy,
+      ring,
+      dotR,
+      s.left?.positions ?? 0,
+      s.left?.rotationDeg ?? 0,
+    );
+    this.drawPane(
+      paneW + paneW / 2 + offX + edist,
+      cy,
+      ring,
+      dotR,
+      s.right?.positions ?? 0,
+      s.right?.rotationDeg ?? 0,
+    );
   }
 
   private drawPane(

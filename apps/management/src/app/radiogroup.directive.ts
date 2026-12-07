@@ -1,10 +1,4 @@
-import {
-  AfterViewInit,
-  Directive,
-  ElementRef,
-  OnDestroy,
-  inject,
-} from '@angular/core';
+import { AfterViewInit, Directive, ElementRef, OnDestroy, inject } from '@angular/core';
 
 /**
  * Implements the WAI-ARIA radiogroup keyboard pattern for an element marked
@@ -22,6 +16,9 @@ import {
  *   handler, keeping the directive ignorant of the model.
  */
 @Directive({
+  // Keyed on the ARIA role, not an app-prefixed attribute: every radiogroup in
+  // the templates gets the keyboard pattern without opting in.
+  // eslint-disable-next-line @angular-eslint/directive-selector
   selector: '[role="radiogroup"]',
 })
 export class RovingRadiogroup implements AfterViewInit, OnDestroy {
@@ -62,7 +59,7 @@ export class RovingRadiogroup implements AfterViewInit, OnDestroy {
     const current = radios.indexOf(document.activeElement as HTMLElement);
     if (current === -1) return;
 
-    let next = current;
+    let next: number;
     switch (event.key) {
       case 'ArrowRight':
       case 'ArrowDown':

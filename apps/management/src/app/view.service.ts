@@ -51,7 +51,8 @@ export class ViewService {
 
   toggleCard(id: CardId): void {
     const next = new Set(this.collapsed());
-    next.has(id) ? next.delete(id) : next.add(id);
+    if (next.has(id)) next.delete(id);
+    else next.add(id);
     this.collapsed.set(next);
   }
 
@@ -75,8 +76,8 @@ export class ViewService {
     try {
       const raw = localStorage.getItem(COLLAPSED_KEY);
       if (raw) {
-        const ids = (JSON.parse(raw) as unknown[]).filter(
-          (v): v is CardId => CARD_IDS.includes(v as CardId),
+        const ids = (JSON.parse(raw) as unknown[]).filter((v): v is CardId =>
+          CARD_IDS.includes(v as CardId),
         );
         return new Set(ids);
       }

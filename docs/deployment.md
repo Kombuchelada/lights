@@ -1,17 +1,17 @@
 # Deployment — Lumessa on Railway
 
-Phase-1 hosting runbook. The *why* is in [`adr/0001-hosting-on-railway.md`](adr/0001-hosting-on-railway.md).
+Phase-1 hosting runbook. The _why_ is in [`adr/0001-hosting-on-railway.md`](adr/0001-hosting-on-railway.md).
 
 ## Topology
 
 One Railway **project**, three **services**, all built from this repo (build
 context = repo root; each service sets `RAILWAY_DOCKERFILE_PATH`):
 
-| Service | Dockerfile | Public? | URL |
-|---|---|---|---|
-| `lights-server` | `server/Dockerfile` | private | `lights-server.railway.internal:8080` (no public domain) |
-| `lights-management` | `apps/management/Dockerfile` | public | `app.lumessa.xyz` |
-| `lights-client` | `apps/client/Dockerfile` | public | `join.lumessa.xyz` |
+| Service             | Dockerfile                   | Public? | URL                                                      |
+| ------------------- | ---------------------------- | ------- | -------------------------------------------------------- |
+| `lights-server`     | `server/Dockerfile`          | private | `lights-server.railway.internal:8080` (no public domain) |
+| `lights-management` | `apps/management/Dockerfile` | public  | `app.lumessa.xyz`                                        |
+| `lights-client`     | `apps/client/Dockerfile`     | public  | `join.lumessa.xyz`                                       |
 
 The two front-ends run **Caddy**, which serves the static bundle and
 reverse-proxies `/api` + `/hubs` to the server over Railway's private network.
@@ -22,6 +22,7 @@ it's reached privately at `lights-server.railway.internal:8080`.
 ## Service configuration (variables)
 
 **`lights-server`**
+
 - `ASPNETCORE_URLS=http://[::]:8080` — bind IPv6 so both the public edge and the
   private network reach it; fixed port keeps the private origin stable.
 - `Client__BaseUrl=https://join.lumessa.xyz` — used to build the QR/join URL
@@ -31,6 +32,7 @@ it's reached privately at `lights-server.railway.internal:8080`.
 - Networking: target port **8080**; healthcheck path `/healthz`.
 
 **`lights-management`** and **`lights-client`**
+
 - `SERVER_ORIGIN=http://lights-server.railway.internal:8080` — Caddy's proxy target.
 - `RAILWAY_DOCKERFILE_PATH=apps/management/Dockerfile` / `apps/client/Dockerfile`
 - `$PORT` is injected by Railway; Caddy listens on it (see each `Caddyfile`).
@@ -43,17 +45,55 @@ it's reached privately at `lights-server.railway.internal:8080`.
 rebuilds from that service's Dockerfile on every push to `main` — no GitHub
 Actions deploy step, no `RAILWAY_TOKEN` needed.
 
-`.github/workflows/ci.yml` is a **quality gate only** (it does not deploy). On
-push to `main` and on every PR it runs:
-1. `test-server` — `dotnet test`.
-2. `build-frontends` — `npm ci && npm run build` for client + management.
+`.github/workflows/ci.yml` is the **quality gate** (it does not deploy). On push
+to `main` and on every PR it builds and tests the server, controller, and client
+and runs the lint/format checks; the job list is in the workflow itself.
 
-> Native auto-deploy does **not** block on this gate (Railway deploys on push
-> regardless of CI). If you want a green gate to gate deploys, turn **off**
-> Railway auto-deploy for each service and add a deploy job to the workflow:
-> install the Railway CLI and run `railway up --service <name>` for each service,
-> with a repo secret `RAILWAY_TOKEN` (a Railway **project token**: Project →
-> Settings → Tokens).
+### Deploys wait for green CI
+
+> **Status: on** for all three services since 2026-12-07
+> (`source.checkSuites: true`). It's a per-service dashboard toggle; the steps
+> below turn it on, verify it, or turn it off.
+
+With Railway's **Wait for CI** on for a service (steps below), a push to `main`
+creates its deployment in a **WAITING** state until every GitHub Actions
+workflow run on that commit has finished:
+
+- all runs succeed → Railway builds and deploys;
+- any run fails or is cancelled → that commit is **not** deployed (the previous
+  deployment keeps serving; fix forward with a new commit);
+- runs still unfinished after **2 hours** → the deployment is skipped.
+
+Railway reads each workflow run's conclusion, not individual jobs, and ignores
+checks from other GitHub apps. Only workflows that run on the pushed commit
+count. `release.yml` runs only when a `v*` tag is pushed, and its run counts
+against the tagged commit, so tag a commit after it has deployed
+([releasing.md](releasing.md)) and the release never holds up a deploy. A newer
+push to `main` cancels the older commit's CI run (`concurrency` in `ci.yml`), so
+the older commit is skipped and the newer one deploys once its CI is green.
+
+**Turn it on** (once per service; the Railway MCP and CLI don't expose this
+setting, so it's a dashboard toggle):
+
+1. Railway → project **lights** → **lights-server** → **Settings** → **Source**
+   (the connected repo and its `main` branch trigger).
+2. Switch on **Wait for CI**. If it's greyed
+   out, Railway's GitHub app is asking for updated permissions: accept them
+   (GitHub → Settings → Applications → Railway → review the permission request),
+   then reload the page.
+3. Repeat for **lights-management** and **lights-client**.
+4. Verify: the Railway MCP `get-service-config` (or `describe-service`) shows
+   `source.checkSuites: true` for each service. On the next push to `main`, the
+   new deployment shows **Waiting for CI** until `ci.yml` goes green.
+
+**Turn it off** by switching the same toggle off; deploys go back to building on
+every push regardless of CI.
+
+To deploy from a workflow instead (e.g. to gate on something other than a green
+check), turn **off** Railway auto-deploy for each service and add a deploy job:
+install the Railway CLI and run `railway up --service <name>` for each service,
+with a repo secret `RAILWAY_TOKEN` (a Railway **project token**: Project →
+Settings → Tokens).
 
 ## Custom domain (Namecheap DNS)
 
@@ -64,17 +104,17 @@ Namecheap **ALIAS** record) whose Caddy 301-redirects it to `app.lumessa.xyz`.
 
 For each public service: Railway → service → Settings → Networking → **Custom
 Domain** → enter `app.lumessa.xyz` (resp. `join.lumessa.xyz`). Railway shows a
-**CNAME target *and* a `_railway-verify` TXT record** — add **both** in Namecheap
+**CNAME target _and_ a `_railway-verify` TXT record** — add **both** in Namecheap
 (Advanced DNS → Host Records; the Host field takes only the left label):
 
-| Host | Type | Value | Purpose |
-|---|---|---|---|
-| `app` | CNAME | *(target Railway shows for lights-management)* | controller |
-| `join` | CNAME | *(target Railway shows for lights-client)* | client PWA |
-| `_railway-verify.app` | TXT | `railway-verify=…` *(Railway shows it)* | domain verification |
-| `_railway-verify.join` | TXT | `railway-verify=…` *(Railway shows it)* | domain verification |
-| `@` | ALIAS | *(CNAME target Railway shows for `lumessa.xyz` on lights-management)* | apex → Caddy 301 → controller |
-| `_railway-verify` | TXT | `railway-verify=…` *(Railway shows it)* | apex domain verification |
+| Host                   | Type  | Value                                                                 | Purpose                       |
+| ---------------------- | ----- | --------------------------------------------------------------------- | ----------------------------- |
+| `app`                  | CNAME | _(target Railway shows for lights-management)_                        | controller                    |
+| `join`                 | CNAME | _(target Railway shows for lights-client)_                            | client PWA                    |
+| `_railway-verify.app`  | TXT   | `railway-verify=…` _(Railway shows it)_                               | domain verification           |
+| `_railway-verify.join` | TXT   | `railway-verify=…` _(Railway shows it)_                               | domain verification           |
+| `@`                    | ALIAS | _(CNAME target Railway shows for `lumessa.xyz` on lights-management)_ | apex → Caddy 301 → controller |
+| `_railway-verify`      | TXT   | `railway-verify=…` _(Railway shows it)_                               | apex domain verification      |
 
 **Delete Namecheap's default parking records first** (`www` CNAME →
 `parkingpage.namecheap.com` and any apex `A`/URL-redirect record), or they
@@ -86,11 +126,11 @@ them. `www` is unset — Railway's plan caps custom domains at two per service. 
 After `join.lumessa.xyz` is live, set the server's
 `Client__BaseUrl=https://join.lumessa.xyz` so QR codes point at the real domain.
 
-> **Adding *and* removing domains is dashboard-only** — the Railway MCP/agent has
+> **Adding _and_ removing domains is dashboard-only** — the Railway MCP/agent has
 > no tool to manage domains, so it can't mint CNAME targets or delete the default
 > `*.up.railway.app` domains. Removing the defaults is safe: the front-ends reach
 > the server over private networking and join URLs come from `Client__BaseUrl`.
-> (You *can* verify DNS from a shell — `dig @dns1.registrar-servers.com app.lumessa.xyz`
+> (You _can_ verify DNS from a shell — `dig @dns1.registrar-servers.com app.lumessa.xyz`
 > hits Namecheap's authoritative NS directly, bypassing propagation.)
 
 ## Let an agent drive it (Railway MCP)
@@ -127,18 +167,20 @@ Equivalent CLI setup (instead of editing `.mcp.json` by hand):
 1. Create project + the three services from this GitHub repo (set each
    `RAILWAY_DOCKERFILE_PATH`); enable auto-deploy from `main`.
 2. Set service variables (above); enable Private Networking.
-3. Push to `main` → Railway builds + deploys each service from its Dockerfile.
-   (`ci.yml` runs the tests/builds in parallel as a visible gate.)
-4. Verify `lights-server` `/healthz`, open `lights-management`, start a session,
+3. Turn on **Wait for CI** for each service (see [Deploys wait for green
+   CI](#deploys-wait-for-green-ci)).
+4. Push to `main` → once `ci.yml` is green, Railway builds + deploys each
+   service from its Dockerfile.
+5. Verify `lights-server` `/healthz`, open `lights-management`, start a session,
    scan the QR into `lights-client`, confirm realtime control.
-5. Set `Client__BaseUrl=https://join.lumessa.xyz` so QR codes point at the real
+6. Set `Client__BaseUrl=https://join.lumessa.xyz` so QR codes point at the real
    domain (before the custom domain existed this was the client's
    `*.up.railway.app` URL).
 
 ## Rollback
 
 Railway → service → Deployments → **Redeploy** a previous build. Or revert the
-commit on `main` and let the workflow redeploy.
+commit on `main` and let Railway redeploy it once CI is green.
 
 ## Notes / follow-ups
 
