@@ -111,6 +111,12 @@ public sealed class ControlHub : Hub
         var session = _store.Get(sessionId)
             ?? throw new HubException("Session not found or expired.");
 
+        // A newer connection with the token (refresh, duplicated tab) holds the slot now.
+        if (session.ControllerConnectionId != Context.ConnectionId)
+        {
+            throw new HubException("Another connection has taken over the controller slot.");
+        }
+
         var clean = ProtocolLimits.Sanitize(state);
         session.LastState = clean;
         await Clients.OthersInGroup(GroupName(sessionId)).SendAsync("ReceiveState", clean);

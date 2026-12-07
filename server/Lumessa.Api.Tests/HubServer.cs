@@ -91,6 +91,8 @@ public sealed class HubPeer : IAsyncDisposable
     private readonly Channel<ClientJoinedMessage> _clientJoined = Channel.CreateUnbounded<ClientJoinedMessage>();
     private readonly Channel<bool> _controllerJoined = Channel.CreateUnbounded<bool>();
     private readonly Channel<StateRenderedMessage> _rendered = Channel.CreateUnbounded<StateRenderedMessage>();
+    private readonly Channel<bool> _controllerLeft = Channel.CreateUnbounded<bool>();
+    private readonly Channel<bool> _clientLeft = Channel.CreateUnbounded<bool>();
 
     public HubPeer(HubConnection connection)
     {
@@ -99,6 +101,8 @@ public sealed class HubPeer : IAsyncDisposable
         connection.On<ClientJoinedMessage>("ClientJoined", m => _clientJoined.Writer.TryWrite(m));
         connection.On("ControllerJoined", () => _controllerJoined.Writer.TryWrite(true));
         connection.On<StateRenderedMessage>("StateRendered", m => _rendered.Writer.TryWrite(m));
+        connection.On("ControllerLeft", () => _controllerLeft.Writer.TryWrite(true));
+        connection.On("ClientLeft", () => _clientLeft.Writer.TryWrite(true));
     }
 
     public HubConnection Connection { get; }
@@ -110,6 +114,12 @@ public sealed class HubPeer : IAsyncDisposable
     public Task<ClientJoinedMessage> NextClientJoinedAsync() => Next(_clientJoined);
     public Task<bool> NextControllerJoinedAsync() => Next(_controllerJoined);
     public Task<StateRenderedMessage> NextStateRenderedAsync() => Next(_rendered);
+    public Task<bool> NextControllerLeftAsync() => Next(_controllerLeft);
+    public Task<bool> NextClientLeftAsync() => Next(_clientLeft);
+
+    /// <summary><c>ControllerLeft</c> messages received and not yet read. Check it only after a
+    /// round-trip that orders behind the event in question, never after a sleep.</summary>
+    public int PendingControllerLeft => _controllerLeft.Reader.Count;
 
     private static Task<T> Next<T>(Channel<T> inbox) =>
         inbox.Reader.ReadAsync().AsTask().WaitAsync(Timeout);

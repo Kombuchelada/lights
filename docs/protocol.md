@@ -47,8 +47,8 @@ for that tab, so a page refresh rejoins as controller; a refused rejoin
 | Method | Args | Notes |
 |---|---|---|
 | `JoinSession` | `code: string, role: "client"` | The client's join. Joins the SignalR group `session:{sessionId}`. Codes are matched case-insensitively. Any role other than `"client"` is **refused** (`HubException`), not downgraded. |
-| `JoinAsController` | `code: string, controllerToken: string` | The controller's join. Takes the controller slot iff the token matches the session's (constant-time compare); a wrong or missing token is refused and the slot is untouched. A matching token replaces the previous controller connection (page refresh). |
-| `SendState`   | `state: LightState` | Controller only. Server validates/clamps, stores as last state, relays to the *other* members of the group (`OthersInGroup`). |
+| `JoinAsController` | `code: string, controllerToken: string` | The controller's join. Takes the controller slot iff the token matches the session's (constant-time compare); a wrong or missing token is refused and the slot is untouched. A matching token replaces the previous controller connection (page refresh, duplicated tab): the replaced connection's `SendState` is then refused, and its later disconnect neither clears the slot nor sends `ControllerLeft`. |
+| `SendState`   | `state: LightState` | Controller only (the connection that holds the slot). Server validates/clamps, stores as last state, relays to the *other* members of the group (`OthersInGroup`). |
 | `AckState`    | `ts: number` | Client only (echo-back). Confirms the client rendered the state stamped `ts`; the server relays it to the controller as `StateRendered`. Throttled client-side (latest-wins). |
 | `LeaveSession`| — | Optional; disconnect is handled automatically. |
 

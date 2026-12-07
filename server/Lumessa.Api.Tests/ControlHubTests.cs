@@ -89,7 +89,7 @@ public class ControlHubTests(HubServer server) : IClassFixture<HubServer>
 
         await using var controller = await server.JoinAsControllerAsync(session);
 
-        Assert.True(await client.NextControllerJoinedAsync());
+        await client.NextControllerJoinedAsync();
     }
 
     [Fact]
@@ -136,10 +136,9 @@ public class ControlHubTests(HubServer server) : IClassFixture<HubServer>
         var first = await server.CreateSessionAsync();
         var second = await server.CreateSessionAsync();
 
-        Assert.NotNull(first.ControllerToken);
         Assert.True(Base64Url.DecodeFromChars(first.ControllerToken).Length >= 16, "token carries >= 128 bits");
         Assert.NotEqual(first.ControllerToken, second.ControllerToken);
-        Assert.DoesNotContain(first.ControllerToken, first.JoinUrl);
+        Assert.DoesNotContain(first.ControllerToken!, first.JoinUrl); // non-null: the decode above
     }
 
     /// <summary>
@@ -176,18 +175,59 @@ public class ControlHubTests(HubServer server) : IClassFixture<HubServer>
         Assert.Equal(42L, (await controller.NextStateRenderedAsync()).Ts);
     }
 
+    /// <summary>
+    /// A refreshed (or duplicated) controller page: a new connection with the same
+    /// token takes the slot and the light as it stands, while the old connection is
+    /// still up. The old one can no longer drive the light, and when it finally
+    /// drops, neither the slot nor the headset notices.
+    /// </summary>
     [Fact]
     public async Task ControllerRejoiningWithTheToken_TakesTheSlot()
     {
         var session = await server.CreateSessionAsync();
-        await using var before = await server.JoinAsControllerAsync(session);
+        var before = await server.JoinAsControllerAsync(session);
+        await before.Connection.InvokeAsync("SendState", Red);
 
-        // A refreshed controller page: new connection, same token, old one not yet gone.
         await using var after = await server.JoinAsControllerAsync(session);
         Assert.Equal("controller", after.Join!.Role);
+        Assert.Equal(Red, after.Join.State);
 
         await using var client = await server.JoinAsClientAsync(session);
         Assert.Equal(client.Connection.ConnectionId, (await after.NextClientJoinedAsync()).ConnectionId);
+
+        var displaced = await Assert.ThrowsAsync<HubException>(
+            () => before.Connection.InvokeAsync("SendState", Red with { Brightness = 0.1 }));
+        Assert.Contains("Another connection has taken over the controller slot", displaced.Message);
+
+        await before.DisposeAsync();
+        // The ack round-trip orders behind the old connection's disconnect.
+        await client.Connection.InvokeAsync("AckState", 7L);
+        Assert.Equal(7L, (await after.NextStateRenderedAsync()).Ts);
+        Assert.Equal(0, client.PendingControllerLeft);
+    }
+
+    /// <summary>A peer that disconnects is announced to the other side of the session.</summary>
+    [Theory]
+    [InlineData("controller")]
+    [InlineData("client")]
+    public async Task Disconnecting_IsAnnouncedToTheOtherPeer(string leaver)
+    {
+        var session = await server.CreateSessionAsync();
+        var controller = await server.JoinAsControllerAsync(session);
+        var client = await server.JoinAsClientAsync(session);
+
+        if (leaver == "controller")
+        {
+            await using var stays = client;
+            await controller.DisposeAsync();
+            await client.NextControllerLeftAsync();
+        }
+        else
+        {
+            await using var stays = controller;
+            await client.DisposeAsync();
+            await controller.NextClientLeftAsync();
+        }
     }
 
     private const string OtherSessionsToken = "<another session's token>";
