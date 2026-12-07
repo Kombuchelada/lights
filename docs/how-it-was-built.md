@@ -166,12 +166,12 @@ above:
 | [#25](https://github.com/Kombuchelada/lights/issues/25) | Hub, client and end-to-end tests; only the session's creator can take the controller role | [#44](https://github.com/Kombuchelada/lights/pull/44) |
 | [#26](https://github.com/Kombuchelada/lights/issues/26) | Lint and format checks in CI, deploys that wait for green CI, versioned releases | [#42](https://github.com/Kombuchelada/lights/pull/42) |
 | [#27](https://github.com/Kombuchelada/lights/issues/27) | Design records (ADRs 0004–0010), this page, `AGENTS.md` | [#43](https://github.com/Kombuchelada/lights/pull/43) |
-| [#28](https://github.com/Kombuchelada/lights/issues/28) | A GitHub Pages site, a blog post, an automatically recorded demo GIF | not opened yet |
+| [#28](https://github.com/Kombuchelada/lights/issues/28) | A GitHub Pages site, a blog post, an automatically recorded demo GIF | [#45](https://github.com/Kombuchelada/lights/pull/45) |
 
 The specs carry my constraints, not just features. #25 requires every new test
 to fail when the behavior it covers is deliberately broken. #28's demo has to
-show changes through brightness, size, position and motion, never hue alone
-(I'm strongly colorblind), and must not record flicker or anything that flashes
+show changes through brightness, size, position and motion, never hue alone,
+so colour-blind viewers can follow it, and must not record flicker or anything that flashes
 more than three times a second.
 
 #27, the run that produced this page, shows the workflow end to end. The spec
