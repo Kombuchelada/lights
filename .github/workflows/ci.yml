@@ -1,10 +1,11 @@
 name: CI
 
-# Quality gate. Railway deploys natively (it watches `main` and rebuilds each
-# service from its Dockerfile on push), so this workflow does NOT deploy — it
-# runs the tests and builds so failures are visible on every push and PR. To make
-# a green gate *block* deploys, switch Railway off auto-deploy and add a
-# Railway-CLI deploy job here (see docs/deployment.md).
+# Quality gate, and the deploy gate. Railway deploys natively (it watches `main`
+# and rebuilds each service from its Dockerfile), so this workflow does NOT
+# deploy. With Railway's "Wait for CI" on for each service, a push to `main`
+# deploys only after every workflow run on that commit succeeds; a red or
+# cancelled run skips that commit's deploy. Setup and caveats:
+# docs/deployment.md#deploys-wait-for-green-ci
 on:
   push:
     branches: [main]
