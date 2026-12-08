@@ -21,7 +21,7 @@ working light-control prototype. Domain vocabulary: `CONTEXT.md`.
 
 ## Setup
 
-Node ≥ 22 (CI + Dockerfiles run Node 24; Node 20 is EOL) and the .NET 10 SDK.
+Node ≥ 22 (CI + Dockerfiles run Node 26; Node 20 is EOL) and the .NET 10 SDK.
 From the repo root:
 
 ```
@@ -109,8 +109,9 @@ docker run --rm -v "$PWD:/repo" -w /repo rhysd/actionlint:1.7.12 -color   # work
 
 ## Status
 
-- **Current suites (2026-12-07):** server 18/18
-  (`dotnet test server/Lumessa.sln`), management 9/9 (`npm test -- --watch=false`). The per-phase counts below are
+- **Current suites (2026-12-08):** server 38/38
+  (`dotnet test server/Lumessa.sln`), management 15/15 (`npm test -- --watch=false`),
+  client 20/20 (`npm test`), e2e 1/1. The per-phase counts below are
   what each phase verified at the time; the test audit
   ([PR #22](https://github.com/Kombuchelada/lights/pull/22)) and the Auth0
   removal ([PR #23](https://github.com/Kombuchelada/lights/pull/23)) later
