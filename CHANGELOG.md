@@ -8,6 +8,12 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html). The versi
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-08
+
+The first tagged release. The session code alone no longer grants control of the light, tests now
+cover the hub, the client and the realtime path, CI gains lint and format checks, and the project
+has a site.
+
 ### Added
 
 - Lint and format checks in CI, each its own named job or step: ESLint (angular-eslint for the
@@ -19,6 +25,15 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html). The versi
   truth, `scripts/release-notes.mjs`, and a release workflow that turns a `vX.Y.Z` tag into a
   GitHub Release (with a `workflow_dispatch` dry run). See `docs/releasing.md`.
 - A Release badge in the README.
+- Tests for the realtime path: `ControlHub` contracts over a real SignalR connection, a client
+  Vitest suite (`frameAt`, the pure per-frame timing for flicker, A/B background and sweep, plus
+  `ClientSession`), controller `ControlService` specs, and a Playwright end-to-end smoke
+  (controller → server → client canvas → "rendered" echo) that runs as its own CI job.
+- A project site on GitHub Pages, <https://kombuchelada.github.io/lights/>, with search metadata,
+  a sitemap, an automatically recorded demo GIF, and a first blog post,
+  [Seven passing tests for code that never ran](https://kombuchelada.github.io/lights/posts/auditing-ai-written-tests/).
+- Architecture decision records 0004–0011 under `docs/adr/`, a how-it-was-built page
+  (`docs/how-it-was-built.md`), and `AGENTS.md` as the guide for coding agents.
 
 ### Changed
 
@@ -29,6 +44,16 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html). The versi
   for each service, so a red run skips that commit's deploy.
 - The repo was reformatted with Prettier once (listed in `.git-blame-ignore-revs`); the
   controller's Prettier config is now the repo-wide `.prettierrc`.
+- Dependencies: `@microsoft/signalr` 10 in the client and controller, jsdom 30, Node 26 for the
+  front-end images and CI, and Microsoft.NET.Test.Sdk 17.14.
+
+### Security
+
+- Holding the 6-character session code no longer makes anyone a controller. `POST /api/sessions`
+  now also returns a `controllerToken` (never in the join link or QR code), the controller joins
+  with `JoinAsController(code, controllerToken)`, and `JoinSession` admits only the client. A
+  controller tab that another tab has taken over can no longer send state. Installed client PWAs
+  keep working unchanged (ADR 0011).
 
 ## [0.4.0] - 2026-12-06
 
@@ -131,8 +156,9 @@ Phase 1: the working light-control prototype (milestones M0–M7).
 - Docs for the architecture, protocol, roadmap, real-device testing over HTTPS, and Railway
   deployment.
 
-[unreleased]: https://github.com/Kombuchelada/lights/compare/v0.4.0...HEAD
-[0.4.0]: https://github.com/Kombuchelada/lights/compare/v0.3.0...v0.4.0
-[0.3.0]: https://github.com/Kombuchelada/lights/compare/v0.2.0...v0.3.0
-[0.2.0]: https://github.com/Kombuchelada/lights/compare/v0.1.0...v0.2.0
-[0.1.0]: https://github.com/Kombuchelada/lights/releases/tag/v0.1.0
+[unreleased]: https://github.com/Kombuchelada/lights/compare/v0.5.0...HEAD
+[0.5.0]: https://github.com/Kombuchelada/lights/releases/tag/v0.5.0
+[0.4.0]: https://github.com/Kombuchelada/lights/tree/e1723276702752befeac529e12a031bfbca06627
+[0.3.0]: https://github.com/Kombuchelada/lights/tree/aff53f50b84ee9aad9ef233a2b2d7c694fe7627b
+[0.2.0]: https://github.com/Kombuchelada/lights/tree/7f9e0cf9659bec7d8a9a4b1e08c22e81159c6c48
+[0.1.0]: https://github.com/Kombuchelada/lights/tree/7f9e0cf9659bec7d8a9a4b1e08c22e81159c6c48

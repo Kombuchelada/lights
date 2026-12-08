@@ -8,6 +8,24 @@ section.
 Releases are separate from deploys. Railway deploys every push to `main` (see
 [`deployment.md`](deployment.md)); tagging a release changes nothing in production.
 
+## Versioning scheme
+
+Lumessa is pre-1.0, so versions are `0.MINOR.PATCH`:
+
+- **Minor** (`0.5.0` → `0.6.0`): new features, or any breaking change to the hub API, the
+  `/api/sessions` contract, or the session flow. Before 1.0, SemVer lets breaking changes ride a
+  minor; the changelog's **Security** and **Changed** sections say what breaks.
+- **Patch** (`0.5.0` → `0.5.1`): bug fixes, dependency updates, and docs or CI changes only.
+- **1.0.0**: when the protocol is declared stable, at the latest when the deferred SaaS work
+  (accounts, persistence) ships and other people depend on it. From then on, a breaking change is a
+  major.
+
+The app version is separate from the wire protocol's `v` field (`v = 2`, see
+[`protocol.md`](protocol.md)), which changes only when the state shape does.
+
+There is no release schedule. Railway deploys every push to `main` either way; a release is a named
+checkpoint, cut when a meaningful batch of user-visible changes has landed.
+
 ## Where the version lives
 
 The `version` in the root [`package.json`](../package.json) is the one canonical version. The
@@ -16,8 +34,7 @@ their own and stay as they are; ignore them.
 
 ## Cut a release
 
-1. On an up-to-date `main`, pick the next version: a patch for fixes only, a minor for new
-   features, a major for a breaking protocol change.
+1. On an up-to-date `main`, pick the next version (see [Versioning scheme](#versioning-scheme)).
 2. Bump the version with `npm version X.Y.Z --no-git-tag-version` at the repo root, which updates
    the root `package.json` and `package-lock.json` together.
 3. In `CHANGELOG.md`, rename `## [Unreleased]` to `## [X.Y.Z] - YYYY-MM-DD` (today's date), and add
@@ -42,7 +59,7 @@ version or changelog on `main`, move the tag (`git tag -f vX.Y.Z` and
 Locally, from the repo root (any machine with Node 22 or later):
 
 ```bash
-node scripts/release-notes.mjs v0.4.0   # or 0.4.0; no argument checks package.json's version
+node scripts/release-notes.mjs v0.5.0   # or 0.5.0; no argument checks package.json's version
 ```
 
 It prints the release notes and exits 0, or prints why the release would fail and exits 1.
@@ -70,11 +87,11 @@ the release body, where repo-relative links break.
 
 ## Back-filled history
 
-Versions 0.1.0 to 0.4.0 were back-filled from the git history when the changelog was added, and
-none of them has a tag yet, so their compare links at the bottom of `CHANGELOG.md` return 404
-until the tags exist. 0.1.0 and 0.2.0 landed in the same first commit, so they share its date.
+Versions 0.1.0 to 0.4.0 were back-filled from the git history when the changelog was added. They
+have no tags or GitHub Releases; their changelog headings link to the commit tree at the end of
+each version instead. 0.1.0 and 0.2.0 landed in the same first commit, so they share its date and
+link.
 
 Don't push tags for those versions onto old commits: those commits have no `CHANGELOG.md` and an
-older `package.json` version, so the workflow fails on them. The first real release is `v0.4.0`,
-tagged on `main` once the changelog is there; the work under `[Unreleased]` at that point ships in
-it too, so move it into the 0.4.0 section first (or release it as 0.5.0 instead).
+older `package.json` version, so the Release workflow fails on them. `v0.5.0` is the first tagged
+release.
