@@ -28,6 +28,11 @@ it's reached privately at `lights-server.railway.internal:8080`.
 - `Client__BaseUrl=https://join.lumessa.xyz` — used to build the QR/join URL
   (`Program.cs` reads `Client:BaseUrl`; `__` is the env form of `:`). Before the
   custom domain was live this pointed at the client's `*.up.railway.app` URL.
+- `GoatCounter__Url=https://lumessa.goatcounter.com` and `GoatCounter__Token` (a
+  GoatCounter API token with only **Record pageviews**) — anonymous usage events
+  (`session-created`, `client-joined`, keyed by session id) via
+  `server/Lumessa.Api/UsageEvents.cs`. Unset (dev, tests), nothing is sent.
+  `scripts/usage-stats.sh` reads the counts back.
 - `RAILWAY_DOCKERFILE_PATH=server/Dockerfile`
 - Networking: target port **8080**; healthcheck path `/healthz`.
 

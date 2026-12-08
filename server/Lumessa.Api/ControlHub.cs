@@ -17,11 +17,13 @@ public sealed class ControlHub : Hub
     private const string RoleKey = "role";
 
     private readonly ISessionStore _store;
+    private readonly IUsageEvents _usage;
     private readonly ILogger<ControlHub> _logger;
 
-    public ControlHub(ISessionStore store, ILogger<ControlHub> logger)
+    public ControlHub(ISessionStore store, IUsageEvents usage, ILogger<ControlHub> logger)
     {
         _store = store;
+        _usage = usage;
         _logger = logger;
     }
 
@@ -77,6 +79,7 @@ public sealed class ControlHub : Hub
         else
         {
             session.ClientConnectionId = Context.ConnectionId;
+            _usage.Record("client-joined", session.Id);
 
             // Immediate sync with the last known state, if any.
             if (session.LastState is { } last)

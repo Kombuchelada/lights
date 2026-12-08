@@ -12,6 +12,10 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html). The versi
 
 - Terms of use on the controller: the operator ticks "I have read and agree" before **Start
   session**. Acceptance is remembered per browser until the terms change.
+- Anonymous usage counts with [GoatCounter](https://www.goatcounter.com), without cookies: page
+  visits on the site and the controller, and, from the server, each session started and each
+  session a client joins. The terms and the site footer say so; operators accept the updated terms
+  once.
 
 ### Changed
 

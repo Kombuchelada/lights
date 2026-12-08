@@ -6,7 +6,7 @@
  *
  * Draft wording, not yet reviewed by a lawyer.
  */
-export const TERMS_VERSION = '2026-12-08';
+export const TERMS_VERSION = '2026-12-08.2';
 
 export interface TermsSection {
   heading: string;
@@ -50,7 +50,8 @@ export const TERMS: readonly TermsSection[] = [
     heading: 'No personal or health information',
     body:
       'Lumessa does not ask for or keep personal or health information, and sessions are ' +
-      'temporary. Do not send any through it.',
+      'temporary. Do not send any through it. To see how much it is used, Lumessa counts page ' +
+      'visits and sessions anonymously with GoatCounter, without cookies.',
   },
   {
     heading: 'Provided as is',

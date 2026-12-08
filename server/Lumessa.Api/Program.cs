@@ -7,6 +7,12 @@ var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddSingleton<ISessionStore, InMemorySessionStore>();
 
+// Anonymous usage counts → GoatCounter (off unless GoatCounter__Url + GoatCounter__Token are set).
+builder.Services.AddHttpClient(GoatCounterUsageEvents.HttpClientName, c => c.Timeout = TimeSpan.FromSeconds(10));
+builder.Services.AddSingleton<GoatCounterUsageEvents>();
+builder.Services.AddSingleton<IUsageEvents>(sp => sp.GetRequiredService<GoatCounterUsageEvents>());
+builder.Services.AddHostedService(sp => sp.GetRequiredService<GoatCounterUsageEvents>());
+
 builder.Services
     .AddSignalR()
     .AddJsonProtocol(options =>
@@ -48,9 +54,10 @@ app.MapGet("/healthz", () => Results.Ok(new { status = "ok" }));
 
 // Controller creates a session and receives a code + QR-able join URL, plus the
 // controller token that alone grants the controller role (never put in joinUrl).
-app.MapPost("/api/sessions", (ISessionStore store, IConfiguration config) =>
+app.MapPost("/api/sessions", (ISessionStore store, IUsageEvents usage, IConfiguration config) =>
 {
     var session = store.Create(TimeSpan.FromHours(1));
+    usage.Record("session-created", session.Id);
     var clientBase = (config["Client:BaseUrl"] ?? "http://localhost:5173").TrimEnd('/');
     return Results.Ok(new CreateSessionResponse(
         SessionId: session.Id,
