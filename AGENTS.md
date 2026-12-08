@@ -87,6 +87,9 @@ docker run --rm -v "$PWD:/repo" -w /repo rhysd/actionlint:1.7.12 -color   # work
   accepts the click-through in `apps/management/src/app/terms.ts` (kept in `localStorage`
   per `TERMS_VERSION`; bump it when the text changes). Say **operator**, never
   "clinician", and make no treatment or diagnosis claims anywhere (`CONTEXT.md`).
+- **Node 25+ `localStorage`:** Node's own global `localStorage` is undefined without
+  `--localstorage-file` and shadows jsdom's, so the controller's `npm test` sets
+  `NODE_OPTIONS=--no-experimental-webstorage`. Keep it, or storage tests fail on CI's Node 26.
 - `pkill -f "Lumessa.Api"` self-matches the shell if the pattern is in the script — kill by port (`fuser -k 5000/tcp`) instead.
 
 ## Conventions
