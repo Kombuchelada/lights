@@ -444,7 +444,7 @@ async function record(urls) {
     viewport: { width: cfg.width, height: cfg.height },
     recordVideo: { dir: rawDir, size: { width: cfg.width, height: cfg.height } },
     colorScheme: 'dark',
-    reducedMotion: 'no-preference', // the client holds the sweep still under reduced motion
+    reducedMotion: 'no-preference', // the site's own demo video respects it; the client doesn't
   });
   // Pin every request to this run's loopback stack: production is unreachable by construction.
   const allowed = new Set([new URL(urls.controller).host, new URL(urls.client).host]);

@@ -4,8 +4,6 @@ import type { LightState, Rgb } from '@lumessa/protocol';
 export interface ViewerSettings {
   /** Without it, flicker and A/B alternation hold steady. */
   flickerConsent: boolean;
-  /** `prefers-reduced-motion`: holds the KITT sweep still. */
-  reducedMotion: boolean;
 }
 
 /** What one frame shows. */
@@ -45,7 +43,7 @@ export function frameAt(state: LightState, viewer: ViewerSettings, nowMs: number
   // KITT sweep: one axis oscillates sinusoidally around the base position.
   let { x, y } = state.shape;
   const sweep = state.sweep;
-  if (sweep && sweep.hz > 0 && !viewer.reducedMotion) {
+  if (sweep && sweep.hz > 0) {
     const offset = sweep.range * Math.sin((nowMs / 1000) * sweep.hz * 2 * Math.PI);
     if (sweep.axis === 'y') y = Math.min(1, Math.max(0, y + offset));
     else x = Math.min(1, Math.max(0, x + offset));

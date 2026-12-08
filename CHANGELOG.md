@@ -22,6 +22,9 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html). The versi
 
 ### Changed
 
+- The client's sweep no longer pauses when the device asks for reduced motion. No stimulus (sweep,
+  flicker or A/B background) changes with that setting: the motion and flashing are deliberate,
+  and photosensitivity consent stays the gate for flashing (ADR 0009).
 - Deploys can wait for green CI: `docs/deployment.md` documents turning on Railway's "Wait for CI"
   for each service, so a red run skips that commit's deploy.
 - The repo was reformatted with Prettier once (listed in `.git-blame-ignore-revs`); the

@@ -20,7 +20,8 @@ hardware are the ones a desktop browser can't exercise:
 - **Screen Wake Lock** — keeps the display on during a session.
 - **Fullscreen** — tap-to-fullscreen on the client canvas.
 - **PWA install + service worker** — "Add to Home Screen", offline shell.
-- Real **flicker** rendering and **reduced-motion** behavior on the device GPU.
+- Real **flicker** rendering on the device GPU, and that the device's
+  reduced-motion setting leaves every stimulus unchanged.
 - The **reconnection / resync** path over a flaky mobile radio.
 
 Several of these (service worker / PWA install, Screen Wake Lock, and fullscreen
@@ -149,8 +150,9 @@ with results.
 2. First time flicker > 0 reaches the client, the **consent modal** appears.
 3. **Keep steady** (or Escape) → the light stays solid. **Allow flicker** →
    the light flickers at the set Hz.
-4. Enable **reduced motion** on the device → confirm flicker is suppressed /
-   damped per the renderer's reduced-motion handling.
+4. Enable **reduced motion** on the device → confirm the flicker, the A/B
+   background and the sweep run exactly as before (the setting must not change
+   any stimulus).
 
 ### 4. Reconnection / resync (the M6 path on hardware)
 

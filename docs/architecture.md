@@ -110,7 +110,9 @@ The full, living feature list — including deferred Phase 2 and SaaS work — i
 Flashing light can trigger seizures in people with photosensitive epilepsy. The
 client gates **any** flicker behind an explicit warning + consent, clamps to
 `LIMITS.flickerHz.max`, surfaces an extra caution in the
-`FLICKER_HIGH_RISK_BAND_HZ` (~15–25 Hz), and honours `prefers-reduced-motion`.
+`FLICKER_HIGH_RISK_BAND_HZ` (~15–25 Hz). The device's reduced-motion setting
+doesn't change the stimulus: motion and flashing are deliberate, and consent is
+the gate.
 This is **not** a medical device and makes no clinical claims.
 
 ## 7. Environment

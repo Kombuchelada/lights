@@ -8,8 +8,8 @@ function state(patch: Partial<LightState>): LightState {
   return sanitizeLightState({ shape: { x: 0.5, y: 0.5, radius: 0.3 }, ...patch });
 }
 
-const consented = { flickerConsent: true, reducedMotion: false };
-const notConsented = { flickerConsent: false, reducedMotion: false };
+const consented = { flickerConsent: true };
+const notConsented = { flickerConsent: false };
 
 describe('frameAt — flicker and A/B background', () => {
   const flashing = state({ flickerHz: 5, background: { color: navy, hz: 2 } });
@@ -54,18 +54,5 @@ describe('frameAt — KITT sweep', () => {
     const { center } = frameAt(s, notConsented, t);
     expect(center.x).toBeCloseTo(expected.x, 9);
     expect(center.y).toBeCloseTo(expected.y, 9);
-  });
-
-  it('holds the light at its base position under prefers-reduced-motion', () => {
-    const s = state({
-      shape: { x: 0.4, y: 0.6, radius: 0.3 },
-      sweep: { hz: 1, axis: 'x', range: 0.2 },
-    });
-    for (const t of [250, 750]) {
-      expect(frameAt(s, { flickerConsent: true, reducedMotion: true }, t).center).toEqual({
-        x: 0.4,
-        y: 0.6,
-      });
-    }
   });
 });

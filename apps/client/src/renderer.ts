@@ -22,8 +22,8 @@ function sameFrame(a: Frame, b: Frame): boolean {
  * Pure-black canvas renderer. Draws the light as a filled circle whose alpha is
  * the brightness. Flicker is animated locally with requestAnimationFrame from the
  * state's `flickerHz` — we never receive one message per flash. What each frame
- * shows comes from `frameAt` (a pure function of state, consent, reduced motion
- * and the rAF clock); a frame is redrawn only when it differs from the last one
+ * shows comes from `frameAt` (a pure function of state, consent and the rAF
+ * clock); a frame is redrawn only when it differs from the last one
  * or the state changed, to spare battery in a headset.
  *
  * v2 adds two things, both still rendered locally from state:
@@ -33,16 +33,13 @@ function sameFrame(a: Frame, b: Frame): boolean {
  *  - **A/B background** alternates the backdrop between black and a second color;
  *    like flicker, any alternation is gated behind the photosensitivity consent.
  *  - **KITT sweep** oscillates the light's position back and forth (movement, not
- *    a flash), animated locally and paused when the viewer prefers reduced motion.
+ *    a flash), animated locally. The device's reduced-motion setting doesn't change any
+ *    stimulus: the motion and flashing are the point (ADR 0009).
  */
 export class Renderer {
   private readonly ctx: CanvasRenderingContext2D;
   private state: LightState = sanitizeLightState(defaultLightState());
   private flickerConsented = false;
-
-  /** Honour the OS "reduce motion" setting by holding the sweep still. */
-  private reducedMotion =
-    typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   private dirty = true;
   /** The last frame drawn, so an unchanged frame isn't redrawn. */
@@ -93,11 +90,7 @@ export class Renderer {
   };
 
   private loop(now: number): void {
-    const frame = frameAt(
-      this.state,
-      { flickerConsent: this.flickerConsented, reducedMotion: this.reducedMotion },
-      now,
-    );
+    const frame = frameAt(this.state, { flickerConsent: this.flickerConsented }, now);
     if (this.dirty || !this.shown || !sameFrame(frame, this.shown)) {
       this.draw(frame);
       this.shown = frame;
