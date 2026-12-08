@@ -5,3 +5,8 @@ package-lock.json
 *.scss
 # Vendored agent skills: kept byte-identical to upstream.
 .claude/skills/
+
+# Site HTML is validated by vnu (scripts/check-site.sh), which flags the
+# trailing slashes Prettier adds to void elements; keep it hand-formatted.
+site/**/*.html
+docs/images/social-preview.html

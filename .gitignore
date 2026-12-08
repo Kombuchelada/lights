@@ -49,3 +49,6 @@ npm-debug.log*
 *.pem
 devcert.*
 devkey.*
+
+# ---- GitHub Pages build output (scripts/build-site.mjs) ----
+_site/

@@ -1,0 +1,91 @@
+<!doctype html>
+<!-- Source for docs/images/social-preview.png (1280x640).
+     Re-render with: scripts/render-social-preview.sh -->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Lumessa social preview</title>
+  <style>
+    html, body {
+      margin: 0;
+      width: 1280px;
+      height: 640px;
+      overflow: hidden;
+    }
+    body {
+      display: grid;
+      grid-template-columns: 1fr 520px;
+      align-items: center;
+      gap: 56px;
+      padding: 0 72px;
+      box-sizing: border-box;
+      background: #0b0d10;
+      color: #e6e8eb;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      font-size: 40px;
+      font-weight: 700;
+    }
+    .mark {
+      width: 56px;
+      height: 56px;
+      border-radius: 14px;
+      background: #000 radial-gradient(circle, #fff 0 14%, #93c5fd 32%, rgb(59 130 246 / 0) 66%);
+      border: 1px solid #262b31;
+    }
+    h1 {
+      margin: 36px 0 20px;
+      font-size: 58px;
+      line-height: 1.08;
+      letter-spacing: -0.02em;
+    }
+    p {
+      margin: 0;
+      font-size: 27px;
+      line-height: 1.4;
+      color: #9aa0a6;
+    }
+    .headset {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      height: 260px;
+      padding: 10px;
+      background: #000;
+      border: 1px solid #262b31;
+      border-radius: 28px;
+    }
+    .pane {
+      position: relative;
+      border: 1px solid #1c1f24;
+      border-radius: 20px;
+    }
+    .dot {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 120px;
+      height: 120px;
+      translate: -50% -50%;
+      border-radius: 50%;
+      background: radial-gradient(circle, #fff 0 18%, #93c5fd 38%, rgb(59 130 246 / 0) 70%);
+    }
+    .dot.right { left: 46%; }
+  </style>
+</head>
+<body>
+  <div>
+    <div class="brand"><span class="mark"></span>Lumessa</div>
+    <h1>Realtime light stimulus control</h1>
+    <p>Drive a light on a phone in a VR-style headset from your browser: stereo panes, wavelength color, gated flicker.</p>
+  </div>
+  <div class="headset">
+    <div class="pane"><span class="dot"></span></div>
+    <div class="pane"><span class="dot right"></span></div>
+  </div>
+</body>
+</html>

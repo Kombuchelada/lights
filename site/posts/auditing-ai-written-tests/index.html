@@ -1,0 +1,258 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Seven passing tests for code that never ran: auditing AI-written tests | Lumessa</title>
+  <meta name="description" content="A test audit of Lumessa, a web app built by AI agents, found the wavelength tests covered a C# copy nothing called while the TypeScript copy that runs had none. What the agent found, how it proved the fix, and the rule it left.">
+  <link rel="canonical" href="https://kombuchelada.github.io/lights/posts/auditing-ai-written-tests/">
+  <meta name="author" content="Daniel Lynch">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#f6f7f9" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0b0d10" media="(prefers-color-scheme: dark)">
+  <link rel="icon" href="{{root}}assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="{{root}}assets/site.css">
+
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Lumessa">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:title" content="Seven passing tests for code that never ran">
+  <meta property="og:description" content="Auditing AI-written tests: the wavelength tests covered a C# copy nothing called, while the TypeScript copy that runs had none.">
+  <meta property="og:url" content="https://kombuchelada.github.io/lights/posts/auditing-ai-written-tests/">
+  <meta property="og:image" content="https://kombuchelada.github.io/lights/media/social-preview.png">
+  <meta property="og:image:width" content="1280">
+  <meta property="og:image:height" content="640">
+  <meta property="og:image:alt" content="Lumessa: realtime light-stimulus control for a phone-in-a-headset display, shown as two black stereo panes each holding a glowing dot.">
+  <meta property="article:published_time" content="2026-12-07">
+  <meta property="article:author" content="Daniel Lynch">
+  <meta property="article:tag" content="testing">
+  <meta property="article:tag" content="AI agents">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Seven passing tests for code that never ran">
+  <meta name="twitter:description" content="Auditing AI-written tests: the wavelength tests covered a C# copy nothing called, while the TypeScript copy that runs had none.">
+  <meta name="twitter:image" content="https://kombuchelada.github.io/lights/media/social-preview.png">
+  <meta name="twitter:image:alt" content="Lumessa: realtime light-stimulus control for a phone-in-a-headset display, shown as two black stereo panes each holding a glowing dot.">
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BlogPosting",
+    "headline": "Seven passing tests for code that never ran",
+    "alternativeHeadline": "Auditing AI-written tests in Lumessa",
+    "description": "A test audit of Lumessa, a web app built by AI agents, found the wavelength tests covered a C# copy nothing called while the TypeScript copy that runs had none.",
+    "url": "https://kombuchelada.github.io/lights/posts/auditing-ai-written-tests/",
+    "mainEntityOfPage": "https://kombuchelada.github.io/lights/posts/auditing-ai-written-tests/",
+    "image": "https://kombuchelada.github.io/lights/media/social-preview.png",
+    "datePublished": "2026-12-07",
+    "dateModified": "2026-12-07",
+    "inLanguage": "en",
+    "keywords": ["test audit", "AI-written tests", "AI coding agents", "dead code", "mutation testing", "TypeScript", "C#"],
+    "author": {
+      "@type": "Person",
+      "name": "Daniel Lynch",
+      "alternateName": "Kombuchelada",
+      "url": "https://github.com/Kombuchelada"
+    },
+    "publisher": {
+      "@type": "Person",
+      "name": "Daniel Lynch",
+      "url": "https://github.com/Kombuchelada"
+    },
+    "about": {
+      "@type": "SoftwareApplication",
+      "name": "Lumessa",
+      "url": "https://kombuchelada.github.io/lights/"
+    },
+    "isBasedOn": "https://github.com/Kombuchelada/lights/pull/22"
+  }
+  </script>
+</head>
+<body>
+  <!-- include:header -->
+
+  <main id="main" class="wrap section">
+    <article class="prose">
+      <header>
+        <h1>Seven passing tests for code that never ran</h1>
+        <p class="post-meta">
+          By Daniel Lynch (<a href="https://github.com/Kombuchelada">Kombuchelada</a>) ·
+          <time datetime="2026-12-07">December 7, 2026</time>
+        </p>
+      </header>
+
+      <p>
+        <a href="{{root}}">Lumessa</a> is a web app I build by directing AI coding agents.
+        I decide what gets built, read what comes back, and merge it. The agents write the
+        code and the tests. This post is about a test audit that found a gap in those
+        tests, what the agent did about it, and the rule I kept afterwards.
+      </p>
+
+      <h2>Two copies of one function</h2>
+      <p>
+        The Lumessa controller lets you pick the light's color by wavelength, from 380 to
+        780 nm. Turning a wavelength into an on-screen color uses the Bruton/Noah
+        approximation: a piecewise ramp across the spectrum, a dimming factor near the
+        edges of human vision, and a gamma of 0.8. When you move the wavelength slider,
+        the controller calls <code>wavelengthToRgb</code> from the shared TypeScript
+        protocol package and sends the resulting color. The server never converts a
+        wavelength: it clamps the state and relays the color the controller sent.
+      </p>
+      <p>
+        The server had its own copy anyway. From the first commit, on May 29, 2026, the
+        C# domain library held <code>Wavelength.ToRgb</code>, a line-for-line port of the
+        same algorithm, with this comment on top:
+      </p>
+      <pre><code>/// Visible-light wavelength (nm) → approximate sRGB, using the Bruton/Noah
+/// algorithm. Kept in sync with &lt;c&gt;wavelengthToRgb&lt;/c&gt; in the TypeScript
+/// protocol package.</code></pre>
+      <p>
+        The C# copy came with seven xUnit tests. The TypeScript copy had none. Nothing in
+        production called the C# copy. Only its tests did.
+      </p>
+      <p>
+        So for six months, through 33 more commits (not counting merges) including a
+        rebrand, every green server run included seven passing tests of code that never
+        ran, and none of the code that did. The project notes counted them: one status line reads
+        “Verified: server 27/27”. The README and the agents' guide file both listed
+        “wavelength” among the things the domain library held. The prototype landed as a
+        single commit, so the history can't tell me why the twin was there in the first
+        place.
+      </p>
+
+      <h2>What the seven tests checked</h2>
+      <p>
+        Reading the deleted file now, the tests checked that each channel stays between 0
+        and 255, that the expected channel dominates at 460, 520, and 700 nm, and that
+        out-of-range input clamps to the limits. None of them pinned an exact color, and
+        none reached the dimming at the edges of the range. If you changed the gamma or
+        the edge falloff, all seven would still pass, even on the copy they did test.
+      </p>
+
+      <h2>The audit</h2>
+      <p>
+        On December 6 I had an agent audit the whole suite: the server's xUnit tests and
+        the controller's Vitest tests. The audit works from a fixed checklist. Every test
+        the agent adds or changes has to answer four questions in writing, in the pull
+        request:
+      </p>
+      <ol>
+        <li>Which contract does it protect?</li>
+        <li>
+          What regression turns it red? The agent has to prove it: break the production
+          code, watch the test fail, then restore the source byte for byte.
+        </li>
+        <li>Why did the existing tests miss that regression?</li>
+        <li>Does the test need a seam, a hook that exists only so tests can reach in?</li>
+      </ol>
+      <p>
+        The third answer is where the problem shows up in
+        <a href="https://github.com/Kombuchelada/lights/pull/22">the pull request</a>:
+        “the wavelength tests ran against the C# copy, which nothing calls.”
+      </p>
+
+      <h2>What the agent did</h2>
+      <p>
+        It deleted <code>Wavelength.cs</code> and its seven tests together, and moved the
+        proof to the TypeScript function that runs. The new controller test goes through
+        the same handler the wavelength slider uses and asserts exact colors at both edges
+        and three points between them:
+      </p>
+      <pre><code>// Expected values hand-derived from the published algorithm (gamma 0.8).
+['380', { r: 97, g: 0, b: 97 }],   // violet edge: 0.3 intensity falloff
+['460', { r: 0, g: 123, b: 255 }], // blue
+['520', { r: 54, g: 255, b: 0 }],  // green
+['700', { r: 168, g: 0, b: 0 }],   // red, before the far-red falloff
+['780', { r: 2, g: 0, b: 0 }],     // red edge: 0.3 intensity falloff</code></pre>
+      <p>
+        The expected values were worked out by hand from the published formula, not
+        copied from whatever the code printed. To prove the test, the agent changed the
+        gamma from 0.8 to 0.9, and separately the edge falloff from 0.3 to 0.4. Each
+        change turned the test red, and the source went back byte for byte afterwards.
+      </p>
+      <p>The same pass turned up three more things:</p>
+      <ul>
+        <li>
+          Two session-store methods, <code>Remove</code> and <code>PurgeExpired</code>,
+          that nothing called, with tests of their own. Both went.
+        </li>
+        <li>
+          A test of the round-robin color memory that only ever filled the first slot. It
+          now makes a fifth save, which has to wrap around and overwrite the first slot.
+        </li>
+        <li>Three redundant tests, merged into neighbors or deleted.</li>
+      </ul>
+      <p>
+        A separate review, given only the diff, found no contract that had lost its only
+        test, and re-derived the RGB values on its own.
+      </p>
+      <figure>
+        <table>
+          <thead>
+            <tr><th scope="col"></th><th scope="col">Before</th><th scope="col">After</th></tr>
+          </thead>
+          <tbody>
+            <tr><th scope="row">Server tests</th><td>27</td><td>18</td></tr>
+            <tr><th scope="row">Controller tests</th><td>11</td><td>10</td></tr>
+            <tr><th scope="row">Production code</th><td colspan="2">54 lines removed</td></tr>
+            <tr><th scope="row">Test code</th><td colspan="2">32 lines added, 94 removed</td></tr>
+          </tbody>
+        </table>
+        <figcaption>
+          From <a href="https://github.com/Kombuchelada/lights/pull/22">pull request #22</a>
+          (commit <code>1f37a2c</code>). Fewer tests, and each one now fails when the code
+          it covers breaks.
+        </figcaption>
+      </figure>
+
+      <h2>What changed in the process</h2>
+      <p>
+        The same commit added a rule to <code>CLAUDE.md</code>, the guide every agent
+        session in this repository reads before it starts:
+      </p>
+      <blockquote>
+        <p>
+          <strong>Test the copy that runs.</strong> nm→RGB lives only in the TS
+          <code>wavelengthToRgb</code> (controller); a C# twin once held all the tests
+          while production never called it. For logic mirrored across C#/TS, put the test
+          on the side production executes.
+        </p>
+      </blockquote>
+      <p>
+        The converter isn't the only thing Lumessa mirrors. The TypeScript protocol
+        package mirrors the C# data types and the server's sanitizer, and the audit listed
+        the missing parity test between the two sanitizers as a follow-up. It also noted
+        that the SignalR hub had no tests at all. The issue that plans the next round of
+        tests, <a href="https://github.com/Kombuchelada/lights/issues/25">#25</a> (hub
+        integration tests, client tests, and one browser smoke test), cites the rule in
+        its testing decisions. It also requires every new test to fail when the behavior
+        it covers is deliberately broken, with the mutations recorded in the pull request.
+      </p>
+
+      <h2>What I take from it</h2>
+      <ul>
+        <li>
+          <strong>A passing count is not evidence.</strong> “27/27” included seven tests
+          that could not fail on anything a user ran.
+        </li>
+        <li>
+          <strong>“Kept in sync” in a comment is a promise nothing checks.</strong> The two
+          copies still used the same formula when the C# one was deleted, but nothing
+          would have said so if they hadn't.
+        </li>
+        <li>
+          <strong>My job here is the questions.</strong> The twin and its tests arrived
+          with the AI-built prototype, and an agent found the problem. What changed
+          between the two was the checklist each test had to answer, and the rule I kept
+          from the answers.
+        </li>
+      </ul>
+      <p>
+        The source, the pull request, and the rule are all public in
+        <a href="https://github.com/Kombuchelada/lights">the Lumessa repository</a>.
+      </p>
+    </article>
+  </main>
+
+  <!-- include:footer -->
+</body>
+</html>

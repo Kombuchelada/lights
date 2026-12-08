@@ -1,0 +1,262 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lumessa: realtime light stimulus controller for VR headsets</title>
+  <meta name="description" content="Realtime light stimulus control in the browser: drive a light on a phone in a VR headset, with stereo panes, wavelength (nm) color, and gated flicker.">
+  <link rel="canonical" href="https://kombuchelada.github.io/lights/">
+  <!-- GOOGLE SEARCH CONSOLE: paste the verification tag here, then remove this comment.
+       <meta name="google-site-verification" content="REPLACE_WITH_TOKEN"> -->
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#f6f7f9" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0b0d10" media="(prefers-color-scheme: dark)">
+  <link rel="icon" href="{{root}}assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="{{root}}assets/site.css">
+
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Lumessa">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:title" content="Lumessa: realtime light stimulus controller for VR headsets">
+  <meta property="og:description" content="Drive a light on a phone in a VR-style headset from your browser, in realtime: stereo panes, wavelength (nm) color, and gated flicker.">
+  <meta property="og:url" content="https://kombuchelada.github.io/lights/">
+  <meta property="og:image" content="https://kombuchelada.github.io/lights/media/social-preview.png">
+  <meta property="og:image:width" content="1280">
+  <meta property="og:image:height" content="640">
+  <meta property="og:image:alt" content="Lumessa: realtime light-stimulus control for a phone-in-a-headset display, shown as two black stereo panes each holding a glowing dot.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Lumessa: realtime light stimulus controller for VR headsets">
+  <meta name="twitter:description" content="Drive a light on a phone in a VR-style headset from your browser, in realtime: stereo panes, wavelength (nm) color, and gated flicker.">
+  <meta name="twitter:image" content="https://kombuchelada.github.io/lights/media/social-preview.png">
+  <meta name="twitter:image:alt" content="Lumessa: realtime light-stimulus control for a phone-in-a-headset display, shown as two black stereo panes each holding a glowing dot.">
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "Lumessa",
+    "description": "A web app for realtime light stimulus control: a browser controller drives a light on a phone in a VR-style headset, with stereo panes, wavelength (nm) color, and consent-gated flicker.",
+    "url": "https://kombuchelada.github.io/lights/",
+    "applicationCategory": "UtilitiesApplication",
+    "operatingSystem": "Any (runs in a modern web browser)",
+    "browserRequirements": "Requires JavaScript and WebSockets.",
+    "image": "https://kombuchelada.github.io/lights/media/social-preview.png",
+    "screenshot": "https://kombuchelada.github.io/lights/media/social-preview.png",
+    "installUrl": "https://join.lumessa.xyz",
+    "featureList": [
+      "Realtime control of a light on a remote screen",
+      "Stereoscopic dual-pane rendering with per-eye targeting",
+      "Color by wavelength (380 to 780 nm) or RGB",
+      "Brightness, size, and position control",
+      "Flicker and alternating background, rendered only after consent",
+      "A slow sweep that honors reduced-motion settings",
+      "Pairing by code, QR scan, or link, with no account"
+    ],
+    "isAccessibleForFree": true,
+    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+    "author": { "@type": "Person", "name": "Daniel Lynch" },
+    "sameAs": ["https://github.com/Kombuchelada/lights", "https://app.lumessa.xyz"]
+  }
+  </script>
+</head>
+<body>
+  <!-- include:header -->
+
+  <main id="main">
+    <section class="hero">
+      <div class="wrap hero__inner">
+        <div class="hero__copy">
+          <p class="eyebrow">Realtime light stimulus controller</p>
+          <h1>Drive a light on a phone in a headset, live from your browser.</h1>
+          <p class="lead">
+            Lumessa is a web app with two sides. The <strong>controller</strong> runs in
+            any browser and sets the light. The <strong>client</strong> runs on a phone
+            in a Cardboard-style VR headset and renders it. Every change reaches the
+            headset in realtime, and the controller confirms when it has rendered.
+          </p>
+          <div class="actions">
+            <a class="button button--primary" href="https://app.lumessa.xyz">Open the controller</a>
+            <a class="button" href="https://join.lumessa.xyz">Join as a client</a>
+            <a class="button button--quiet" href="https://github.com/Kombuchelada/lights">View the source</a>
+          </div>
+        </div>
+        <div class="headset" aria-hidden="true">
+          <div class="headset__pane"><span class="headset__dot"></span></div>
+          <div class="headset__pane"><span class="headset__dot headset__dot--right"></span></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="demo" class="wrap section" aria-labelledby="demo-title">
+      <h2 id="demo-title">See it run</h2>
+      <figure class="demo">
+        <!-- No autoplay attribute: the script below starts the (muted) video only when
+             the visitor hasn't asked for reduced motion. Without JS it waits for Play. -->
+        <video class="demo__video" controls muted loop playsinline preload="metadata"
+               width="1280" height="720" poster="{{root}}media/demo-poster.png"
+               aria-describedby="demo-caption">
+          <source src="{{root}}media/demo.mp4" type="video/mp4">
+          <p>
+            Your browser can't play this video.
+            <a href="{{root}}media/demo.gif">Watch the demo as a GIF</a> or
+            <a href="{{root}}media/demo.mp4">download the MP4</a>.
+          </p>
+        </video>
+        <figcaption id="demo-caption">
+          The controller (left) drives the client (right, a phone in a headset) in
+          realtime. The client joins by typing the session code. Then the light on the
+          client dims and brightens, shrinks and grows, moves to new positions, and
+          sweeps slowly from side to side, following the controller's sliders. No
+          flicker. Recorded automatically from a local stack
+          (<a href="{{root}}media/demo.gif">GIF</a>,
+          <a href="{{root}}media/demo.mp4">MP4</a>).
+        </figcaption>
+      </figure>
+      <script>
+        (function () {
+          var video = document.querySelector('.demo__video');
+          if (!video || !window.matchMedia) return;
+          var calm = window.matchMedia('(prefers-reduced-motion: reduce)');
+          function sync() {
+            if (calm.matches) {
+              video.pause();
+            } else {
+              video.muted = true;
+              var playing = video.play();
+              if (playing && playing.catch) playing.catch(function () {});
+            }
+          }
+          sync();
+          if (calm.addEventListener) calm.addEventListener('change', sync);
+        })();
+      </script>
+    </section>
+
+    <section class="wrap" aria-labelledby="warning-title">
+      <div class="callout" role="note">
+        <h2 id="warning-title" class="callout__title">Photosensitivity warning</h2>
+        <p>
+          Lumessa can flash the screen. Flashing light can trigger seizures in people
+          with photosensitive epilepsy. Flicker and background alternation are clamped,
+          flagged in the high-risk 15–25 Hz band, and only render after the person at
+          the client gives explicit consent. <strong>Lumessa is not a medical device.</strong>
+        </p>
+      </div>
+    </section>
+
+    <section id="features" class="wrap section" aria-labelledby="features-title">
+      <h2 id="features-title">What it does</h2>
+      <div class="cards">
+        <article class="card">
+          <h3>Realtime, with delivery confirmation</h3>
+          <p>
+            The controller sends the stimulus as declarative state over SignalR
+            WebSockets. The client acknowledges each state it draws, so the controller
+            shows that it rendered and the round-trip time in milliseconds.
+          </p>
+        </article>
+        <article class="card">
+          <h3>Stereoscopic light stimulus</h3>
+          <p>
+            A dual-pane renderer gives each eye its own view. Target dots on a per-eye
+            13-point clock grid, choose vergence, align, paired, or manual mode, and set
+            each eye's rotation, the aperture, and the eye distance.
+          </p>
+        </article>
+        <article class="card">
+          <h3>Color by wavelength (nm) or RGB</h3>
+          <p>
+            Pick a visible wavelength from 380 to 780 nm and the browser converts it to
+            an approximate on-screen color. Or use RGB sliders with ±1 fine steps,
+            channel lock, 14 presets, and four in-session memory slots.
+          </p>
+        </article>
+        <article class="card">
+          <h3>Brightness, size, and position</h3>
+          <p>
+            Geometry is normalized, so the same state renders the same way on any
+            screen. The client paints pure black around the light.
+          </p>
+        </article>
+        <article class="card">
+          <h3>Flicker, alternation, and sweep</h3>
+          <p>
+            Flicker, an alternating background, and a sweep that moves the light along
+            one axis. The client animates all three locally, so timing doesn't depend on
+            the network. The sweep honors reduced-motion settings.
+          </p>
+        </article>
+        <article class="card">
+          <h3>Pairing with no account</h3>
+          <p>
+            Start a session and join it from the headset phone with a 6-character code,
+            a QR code scanned by the phone's own camera, or a link. The client is an
+            installable PWA with Screen Wake Lock and reconnects on refresh.
+          </p>
+        </article>
+      </div>
+    </section>
+
+    <section class="wrap section" aria-labelledby="how-title">
+      <h2 id="how-title">How it works</h2>
+      <ol class="steps">
+        <li>
+          <strong>Start a session</strong> in the
+          <a href="https://app.lumessa.xyz">controller</a>. You get a code and a QR code.
+        </li>
+        <li>
+          <strong>Join from the headset phone</strong> at
+          <a href="https://join.lumessa.xyz">join.lumessa.xyz</a>, then put the phone in the
+          headset.
+        </li>
+        <li>
+          <strong>Drive the light.</strong> An ASP.NET Core server relays each state to the
+          client and keeps the last one so a client that rejoins picks up where it was.
+        </li>
+      </ol>
+    </section>
+
+    <section class="wrap section" aria-labelledby="safety-title">
+      <h2 id="safety-title">Safety gating</h2>
+      <ul class="checklist">
+        <li>The server is authoritative: it validates and clamps every state before relaying it.</li>
+        <li>Flicker and background alternation never render until the person at the client consents.</li>
+        <li>The controller flags rates in the high-risk 15–25 Hz band.</li>
+        <li>Safety warnings stay visible in every view of the controller.</li>
+      </ul>
+    </section>
+
+    <section id="blog" class="wrap section" aria-labelledby="blog-title">
+      <h2 id="blog-title">From the blog</h2>
+      <article class="card post-card">
+        <h3><a href="{{root}}posts/auditing-ai-written-tests/">Seven passing tests for code that never ran</a></h3>
+        <p class="post-meta"><time datetime="2026-12-07">December 7, 2026</time></p>
+        <p>
+          Lumessa is built by AI agents I direct. A test audit found that the tests for
+          its wavelength-to-color conversion covered a C# copy nothing called, while the
+          TypeScript copy that runs had none. What the agent found, and what changed.
+        </p>
+      </article>
+    </section>
+
+    <section id="docs" class="wrap section" aria-labelledby="docs-title">
+      <h2 id="docs-title">Docs and source</h2>
+      <p>
+        Lumessa is built with .NET 10 and SignalR on the server, Angular 21 for the
+        controller, and vanilla TypeScript with Vite for the client. The source is public
+        on GitHub.
+      </p>
+      <ul class="link-list">
+        <li><a href="https://github.com/Kombuchelada/lights/blob/main/docs/architecture.md">Architecture</a>: components, pairing, and session lifecycle</li>
+        <li><a href="https://github.com/Kombuchelada/lights/blob/main/docs/protocol.md">Protocol</a>: hub methods, the light state, limits, and versioning</li>
+        <li><a href="https://github.com/Kombuchelada/lights/blob/main/docs/roadmap.md">Roadmap</a>: what's built and what's next</li>
+        <li><a href="https://github.com/Kombuchelada/lights/blob/main/docs/testing.md">Testing</a>: HTTPS and LAN setup for real devices</li>
+        <li><a href="https://github.com/Kombuchelada/lights/blob/main/docs/accessibility.md">Accessibility</a>: the controller's WCAG AA audit</li>
+        <li><a href="https://github.com/Kombuchelada/lights">Source on GitHub</a></li>
+      </ul>
+    </section>
+  </main>
+
+  <!-- include:footer -->
+</body>
+</html>
