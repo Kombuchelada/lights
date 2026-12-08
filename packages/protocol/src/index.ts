@@ -91,7 +91,7 @@ export type SweepAxis = 'x' | 'y';
  * forth along `axis` with amplitude `range` (normalised). Like flicker, the
  * motion is animated locally on the client from this state — we never send one
  * message per frame. It is *movement*, not a flash, so it is not behind the
- * photosensitivity gate, but the client honours `prefers-reduced-motion`.
+ * photosensitivity gate. The device's reduced-motion setting doesn't change it.
  */
 export interface Sweep {
   /** Oscillations per second; `0` = off (steady position). */

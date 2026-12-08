@@ -188,8 +188,10 @@ claim has to match the code and the git history.
 That last check caught something. The ADR implementer had to cite the code for
 each decision, and found the docs claiming more than the code does: three docs
 said reduced-motion settings also calm flicker, but the renderer only pauses the
-sweep. [ADR 0009](adr/0009-photosensitivity-consent-gate.md) records that as a
-known gap instead of repeating the claim. It's the same lesson as Example 1:
+sweep. [ADR 0009](adr/0009-photosensitivity-consent-gate.md) recorded that as a
+known gap instead of repeating the claim, and I then decided the question: the
+motion and flashing are the stimulus, so the reduced-motion setting now changes
+nothing, and the docs say so. It's the same lesson as Example 1:
 agents write fluent docs and green tests, and both need checking against what
 actually runs.
 

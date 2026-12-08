@@ -146,7 +146,7 @@ docker run --rm -v "$PWD:/repo" -w /repo rhysd/actionlint:1.7.12 -color   # work
   delivery confirmation (client `AckState(ts)` → server `StateRendered` →
   controller shows ✓ rendered + round-trip ms); and the **`KITT` sweep** (additive
   optional `sweep` field, still `v = 2`; client animates position sinusoidally via
-  rAF, honors `prefers-reduced-motion`, works mono + stereo). Verified: server
+  rAF, works mono + stereo; reduced-motion settings change no stimulus, ADR 0009). Verified: server
   27/27, management 10/10, all builds clean. ✅ User-tested on a real device (incl. the sweep).
 - ✅ **Tests + controller role (#25):** `ControlHub` contracts over real SignalR
   (`HubServer`/`HubPeer` harness), controller token, client `frameAt` (each frame a

@@ -109,8 +109,8 @@ hub method/event, no version change).
   controller's local preview.
 - ✅ **`KITT` scanning sweep** — an oscillating light. Additive optional `sweep`
   field (`{ hz, axis: x|y, range }`); the client animates the position
-  sinusoidally with `requestAnimationFrame` (movement, not a flash, so it honours
-  `prefers-reduced-motion` rather than the photosensitivity gate). Works in mono
+  sinusoidally with `requestAnimationFrame` (movement, not a flash, so it isn't behind the
+  photosensitivity gate). Works in mono
   and stereo.
 
 Verified: server **27/27** (sweep sanitize + v1/v2 back-compat), management

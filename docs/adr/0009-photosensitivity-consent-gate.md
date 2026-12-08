@@ -23,7 +23,12 @@ The **client** decides whether anything flashes, and the default is no.
 - Consent lives in memory for that page load. The prompt appears at most once per
   load; a reload asks again.
 - The `KITT` sweep is movement at 5 Hz at most, not a flash, so it isn't gated.
-  The client holds it still when the device asks for reduced motion.
+- The device's reduced-motion setting (`prefers-reduced-motion`) changes no
+  stimulus: not the sweep, the flicker or the A/B background. Lumessa's motion
+  and flashing are the stimulus itself, deliberately chosen by the operator, so
+  a system-wide comfort setting shouldn't silently alter them. Consent is the
+  only gate on flashing. (Decided 2026-12-07; before then the client paused the
+  sweep under reduced motion.)
 
 Around the gate: the server clamps both flash rates to 60 Hz
 ([ADR 0004](0004-server-authoritative-state.md)), and the controller warns on
@@ -42,11 +47,9 @@ shows the rate with an alert icon in its header.
   ([ADR 0008](0008-echo-back-delivery-confirmation.md)).
 - After **Keep steady**, the session doesn't ask again; the person at the
   client reloads the page to change their answer.
-- Known gap: `prefers-reduced-motion` affects only the sweep. Flicker and the
-  A/B background are gated by consent alone, and the client's warning doesn't
-  call out the 15–25 Hz band (the controller does). `protocol.md`,
-  `architecture.md` and `testing.md` describe reduced-motion handling for
-  flicker that the renderer doesn't have.
+- Someone who turned on reduced motion for comfort still sees the sweep and,
+  after consenting, the flashing. The client's warning doesn't call out the
+  15–25 Hz band (the controller does).
 
 ## Alternatives rejected
 

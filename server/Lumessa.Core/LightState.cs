@@ -49,7 +49,7 @@ public sealed record AbBackground
 /// KITT scanning sweep — an oscillating light. <c>Hz</c> = 0 is off; &gt; 0
 /// oscillates the light center along <c>Axis</c> ("x" | "y") with amplitude
 /// <c>Range</c> (0..1). Animated locally on the client; movement, not a flash,
-/// so it honours <c>prefers-reduced-motion</c> rather than the flicker gate.
+/// so it is not behind the flicker gate. Reduced-motion settings don't change it.
 /// </summary>
 public sealed record Sweep
 {

@@ -143,7 +143,7 @@ dot of size `aperture` at each lit cell, on a ring of `shape.radius`, offset by
 - `hz === 0` paints a **steady** backdrop color; `hz > 0` **alternates** the
   backdrop between black and `color`. Because that is a full-screen flash, any
   `hz > 0` is gated behind the **same photosensitivity consent** as flicker
-  (clamped to `60`, `prefers-reduced-motion` respected).
+  (clamped to `60`).
 
 ### Phase 3 — `sweep` + echo-back
 
@@ -166,8 +166,12 @@ method/event pair, which needs no version change.
 The client animates it locally with `requestAnimationFrame` — the center moves
 sinusoidally around `shape.{x,y}` by `±range` on `axis`, clamped to `0..1`. It
 applies in **mono and stereo**. Because it is _movement_ (not a flash) it is
-**not** behind the photosensitivity gate, but the client pauses it for viewers
-who prefer reduced motion (`prefers-reduced-motion`).
+**not** behind the photosensitivity gate.
+
+The device's `prefers-reduced-motion` setting changes no stimulus (sweep,
+flicker or A/B background): the motion and flashing are deliberate, and the
+photosensitivity consent is the gate for flashing
+([ADR 0009](adr/0009-photosensitivity-consent-gate.md)).
 
 **Echo-back** — after rendering each frame the client invokes `AckState(ts)`
 (throttled, latest-wins) with the state's `ts`; the server relays it to the
@@ -194,7 +198,7 @@ vertically regardless of width.
 `requestAnimationFrame`, so we never send one message per flash. **Any**
 flicker > 0 is gated behind a photosensitivity consent on the client, clamped to
 `LIMITS.flickerHz.max` (60), with extra caution in `FLICKER_HIGH_RISK_BAND_HZ`
-(~15–25 Hz) and `prefers-reduced-motion` respected.
+(~15–25 Hz).
 
 ## Throttling
 

@@ -98,7 +98,7 @@ Re-run when touching the control surface. Verify in **both** themes.
 **Visual / contrast**
 
 - [ ] Text and UI contrast pass AA in light and dark (re-check if tokens change).
-- [ ] `prefers-reduced-motion` is honored client-side (flicker rendering).
+- [ ] The client's stimulus ignores `prefers-reduced-motion` by design (ADR 0009); the controller's UI animations honor it.
 - [ ] Layout is usable at 200% zoom and on a narrow (≤520px) viewport.
 
 ---
