@@ -7,7 +7,7 @@
 The client phone sits in a Cardboard/GearVR-style headset, where each eye sees
 one half of the screen. Phase 1 drew one circle across the whole screen, so both
 eyes saw the same light. Phase 2 needed a separate target for each eye, several
-dots per eye, and a way for the clinician to place them quickly mid-session.
+dots per eye, and a way for the operator to place them quickly mid-session.
 
 ## Decision
 

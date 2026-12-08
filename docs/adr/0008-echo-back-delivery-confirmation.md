@@ -4,7 +4,7 @@
 
 ## Context
 
-The clinician watches a live preview on the controller, but the preview is drawn
+The operator watches a live preview on the controller, but the preview is drawn
 from the controller's own state. Nothing showed that the client had received
 the same thing, or how long that took. Sending a state only proves the server
 accepted it.
@@ -29,7 +29,7 @@ and calls `AckState(ts)`. The server relays that to the controller as
 
 ## Consequences
 
-- The clinician sees delivery to the client and its latency, not just a local
+- The operator sees delivery to the client and its latency, not just a local
   preview.
 - "Rendered" means the client accepted the state for drawing. The canvas paints
   on the next animation frame, and if the person at the client declined

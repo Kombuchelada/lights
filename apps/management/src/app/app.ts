@@ -14,6 +14,7 @@ import { ViewService, type CardId } from './view.service';
 import { QrCode } from './qr-code';
 import { Icon, type IconName } from './icon';
 import { RovingRadiogroup } from './radiogroup.directive';
+import { TERMS, TERMS_VERSION } from './terms';
 import {
   FLICKER_HIGH_RISK_BAND_HZ,
   LIMITS,
@@ -29,6 +30,33 @@ import {
 type Channel = 'r' | 'g' | 'b';
 type Lock = 'none' | 'rg' | 'rb' | 'gb' | 'rgb';
 type Eye = 'left' | 'right';
+
+/** Where this browser records which {@link TERMS_VERSION} it accepted, and when. */
+const TERMS_KEY = 'lumessa.termsAccepted';
+
+function loadTermsAccepted(): boolean {
+  try {
+    const raw = localStorage.getItem(TERMS_KEY);
+    return raw ? (JSON.parse(raw) as { version?: string }).version === TERMS_VERSION : false;
+  } catch {
+    return false; // storage blocked or corrupt: ask again
+  }
+}
+
+function saveTermsAccepted(accepted: boolean): void {
+  try {
+    if (accepted) {
+      localStorage.setItem(
+        TERMS_KEY,
+        JSON.stringify({ version: TERMS_VERSION, acceptedAt: new Date().toISOString() }),
+      );
+    } else {
+      localStorage.removeItem(TERMS_KEY);
+    }
+  } catch {
+    /* storage blocked: acceptance holds for this page only */
+  }
+}
 
 /** Number of in-session color memory slots (M1–M4). */
 const MEMORY_SLOTS = 4;
@@ -61,7 +89,7 @@ const MODE_PRESETS: Record<RenderMode, Partial<LightState>> = {
     aperture: 0.1,
     eyeDistance: 0,
   },
-  // Paired and manual start with a clear grid — the clinician picks positions;
+  // Paired and manual start with a clear grid — the operator picks positions;
   // paired mirrors each pick to both eyes.
   paired: {
     mode: 'paired',
@@ -274,7 +302,18 @@ export class App {
     },
   );
 
+  // ---- Terms of use: a click-through the operator accepts before the first
+  //      session, remembered per browser until TERMS_VERSION changes. ----
+  protected readonly terms = TERMS;
+  protected readonly termsAccepted = signal(loadTermsAccepted());
+
+  setTermsAccepted(accepted: boolean): void {
+    this.termsAccepted.set(accepted);
+    saveTermsAccepted(accepted);
+  }
+
   start(): void {
+    if (!this.termsAccepted()) return;
     void this.control.startSession();
   }
 
@@ -409,7 +448,7 @@ export class App {
     }
   });
 
-  /** Pre-filled "email the join link" mailto, so a clinician can send the
+  /** Pre-filled "email the join link" mailto, so an operator can send the
       client device a one-tap invite (link + code + a line of instructions). */
   protected readonly mailtoHref = computed(() => {
     const s = this.control.session();

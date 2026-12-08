@@ -30,7 +30,7 @@
   <sub>Recorded automatically from a local stack (<a href="docs/images/demo.mp4">MP4</a>).</sub>
 </p>
 
-A clinician uses the **controller** to drive a colored light on a **client** screen:
+An operator uses the **controller** to drive a colored light on a **client** screen:
 a phone in a Cardboard-style headset, or any browser. Every change reaches the
 client in realtime, and the controller confirms when it has rendered.
 

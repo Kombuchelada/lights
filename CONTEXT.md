@@ -6,9 +6,22 @@ rejected synonyms are listed under _Avoid_.
 
 ## Roles & surfaces
 
+### Operator
+
+The person at the controller who drives the light. Lumessa is a general-purpose
+tool and makes no clinical claims, so name the role by what it does, not by a
+profession.
+_Avoid_: clinician, practitioner, doctor, therapist.
+
+### Participant
+
+The person looking at the client screen (usually wearing the headset). The one
+at risk from flicker, and the one who gives photosensitivity consent.
+_Avoid_: patient, subject, user.
+
 ### Controller
 
-The clinician-facing app (`apps/management/`) that drives the light in realtime.
+The operator-facing app (`apps/management/`) that drives the light in realtime.
 Also the target of the design-system work — future tools, admin, and support
 pages will live here.
 _Avoid_: management panel, management page, admin, dashboard.
@@ -49,7 +62,7 @@ _Avoid_: dense mode, mini mode, condensed.
 
 What a collapsed control card shows in its header: the title plus a live readout
 of the card's key state (Color → swatch, Light → %, Position → x,y, Stereo →
-mode, Flicker/A·B/Sweep → Hz). Lets a clinician monitor state without expanding
+mode, Flicker/A·B/Sweep → Hz). Lets the operator monitor state without expanding
 the card.
 _Avoid_: preview, accordion header, peek.
 
@@ -61,10 +74,18 @@ _Avoid_: floating preview, mini-map.
 
 ## Safety
 
+### Terms of use
+
+The click-through the operator accepts on the controller before starting a
+session (`apps/management/src/app/terms.ts`). Remembered per browser until
+`TERMS_VERSION` changes. Distinct from photosensitivity consent, which the
+participant gives at the client.
+_Avoid_: EULA, disclaimer screen.
+
 ### Flicker warning
 
 The photosensitive-seizure caution/high-risk notices shown for non-zero flicker
-or A/B alternation. A medical-safety element: rendered at full prominence
+or A/B alternation. A safety element: rendered at full prominence
 regardless of compact view or collapse state — never hidden or reduced to an
 icon.
 _Avoid_: flicker hint, flashing note.

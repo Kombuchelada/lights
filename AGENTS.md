@@ -1,6 +1,6 @@
 # AGENTS.md — Lumessa
 
-Realtime light-control for a phone-in-a-headset stimulus. A clinician
+Realtime light-control for a phone-in-a-headset stimulus. An operator at the
 **controller** drives a colored light on a headset **client** screen in realtime.
 Eventual SaaS (accounts, Stripe, profiles, folders) — deferred; Phase 1 is the
 working light-control prototype. Domain vocabulary: `CONTEXT.md`.
@@ -83,6 +83,10 @@ docker run --rm -v "$PWD:/repo" -w /repo rhysd/actionlint:1.7.12 -color   # work
   auto-shows when the controller or session drops (`onControllerLeft`/`onSessionEnded`).
 - **Controller icons** are inline SVG via `<app-icon name="…">` (`src/app/icon.ts`) —
   add a path there; don't use emoji (they render inconsistently per platform).
+- **Terms of use:** the controller's **Start session** stays disabled until the operator
+  accepts the click-through in `apps/management/src/app/terms.ts` (kept in `localStorage`
+  per `TERMS_VERSION`; bump it when the text changes). Say **operator**, never
+  "clinician", and make no treatment or diagnosis claims anywhere (`CONTEXT.md`).
 - `pkill -f "Lumessa.Api"` self-matches the shell if the pattern is in the script — kill by port (`fuser -k 5000/tcp`) instead.
 
 ## Conventions
@@ -110,7 +114,7 @@ docker run --rm -v "$PWD:/repo" -w /repo rhysd/actionlint:1.7.12 -color   # work
 ## Status
 
 - **Current suites (2026-12-08):** server 38/38
-  (`dotnet test server/Lumessa.sln`), management 15/15 (`npm test -- --watch=false`),
+  (`dotnet test server/Lumessa.sln`), management 16/16 (`npm test -- --watch=false`),
   client 20/20 (`npm test`), e2e 1/1. The per-phase counts below are
   what each phase verified at the time; the test audit
   ([PR #22](https://github.com/Kombuchelada/lights/pull/22)) and the Auth0

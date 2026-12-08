@@ -10,7 +10,7 @@ deferred. Read it with [`architecture.md`](architecture.md) (design) and
 
 ## Phase 1 — Control prototype
 
-The working light-control surface: a clinician controller drives a colored
+The working light-control surface: an operator at the controller drives a colored
 light on a headset client in realtime. The milestones mirror §5 of
 `architecture.md`.
 
@@ -97,7 +97,7 @@ hub method/event, no version change).
 - ✅ **In-session color memory slots** — quick stash/recall of four colors
   mid-session (**Save** + `M1–M4`). Ephemeral and controller-local (a signal,
   cleared on reload), round-robin save; distinct from the SaaS "saved protocols".
-- ✅ **Fuller preset palette** — 14 swatches: added the clinically useful
+- ✅ **Fuller preset palette** — 14 swatches: added
   **Far Red** (`100,0,0`) and **Black** (`0,0,0`), plus **Red-Orange**,
   **Yellow-Green**, **Indigo**, and **Magenta**.
 - ✅ **Per-channel fine-step `±` buttons** — ±1 nudge on each RGB channel and

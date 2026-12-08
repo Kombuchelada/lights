@@ -7,8 +7,8 @@ Originally accepted 2026-12-06; recorded 2026-12-07.
 ## Context
 
 A session pairs one controller with one client. The client joins by scanning a
-QR code or by typing a code, which also covers remote use: the clinician reads
-the code aloud. Clinician accounts through Auth0 were built and then removed
+QR code or by typing a code, which also covers remote use: the operator reads
+the code aloud. Operator accounts through Auth0 were built and then removed
 ([ADR 0003](0003-remove-auth0.md)), so nothing but the code identifies who may
 join.
 
@@ -34,7 +34,7 @@ Possession of the session code is the whole access check, for both roles.
 - Anyone who learns a live code can drive the light, including flicker. On the
   client, the consent gate is the backstop against an unexpected flash
   ([ADR 0009](0009-photosensitivity-consent-gate.md)).
-- A second caller can take the controller role from the clinician. The server
+- A second caller can take the controller role from the operator. The server
   doesn't rate-limit join attempts or code lookups. Issue
   [#25](https://github.com/Kombuchelada/lights/issues/25) plans a controller
   secret returned by `POST /api/sessions`, so that a code alone only yields the
@@ -45,7 +45,7 @@ Possession of the session code is the whole access check, for both roles.
 
 ## Alternatives rejected
 
-- **Accounts for clinicians (Auth0).** Built, switched off by a demo flag, then
+- **Accounts for operators (Auth0).** Built, switched off by a demo flag, then
   removed; see [ADR 0003](0003-remove-auth0.md).
 - **A long random join token only.** It works in a QR link but can't be read
   aloud or typed on a phone in a headset, which remote use needs.

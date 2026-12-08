@@ -7,7 +7,7 @@
 Flashing light can trigger seizures in people with photosensitive epilepsy, and
 two Lumessa stimuli flash: flicker (the light turns on and off) and the A/B
 background (the whole screen alternates between black and a color). The person
-at risk is the one wearing the headset, not the clinician at the controller.
+at risk is the one wearing the headset, not the operator at the controller.
 Lumessa is not a medical device and makes no clinical claims.
 
 ## Decision
@@ -53,7 +53,7 @@ shows the rate with an alert icon in its header.
 
 ## Alternatives rejected
 
-- **A warning on the controller only.** The clinician isn't the one at risk, and
+- **A warning on the controller only.** The operator isn't the one at risk, and
   anyone with the code can drive the controller role.
 - **Consent once, remembered across sessions.** A client device can be passed
   between people; a fresh page load asks again.

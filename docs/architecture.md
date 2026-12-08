@@ -8,7 +8,7 @@
 
 ## 1. What this is
 
-A clinician (the **controller**) drives a colored light stimulus rendered on a
+An operator at the **controller** drives a colored light stimulus rendered on a
 phone placed in a Cardboard/GearVR-style headset (the **client**). Control is
 realtime: color, brightness, on-screen position & size, spectral wavelength,
 and flicker frequency.
