@@ -2,6 +2,7 @@ using System.Net.Http.Json;
 using System.Threading.Channels;
 using Lumessa.Core;
 using Lumessa.Core.Tests;
+using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Http.Connections;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.SignalR.Client;
@@ -16,17 +17,26 @@ namespace Lumessa.Api.Tests;
 /// SignalR WebSockets through the test server — no mocked hub clients.
 /// Shared per test class; every test makes its own session, so they don't collide.
 /// </summary>
-public sealed class HubServer : IDisposable
+public class HubServer : IDisposable
 {
     private readonly WebApplicationFactory<Program> _factory;
 
     public TestClock Clock { get; } = new(new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero));
 
     public HubServer()
+        : this(_ => { })
+    {
+    }
+
+    /// <summary>For a fixture that needs more host setup (settings, outbound HTTP).</summary>
+    protected HubServer(Action<IWebHostBuilder> configure)
     {
         _factory = new WebApplicationFactory<Program>().WithWebHostBuilder(web =>
+        {
             web.ConfigureTestServices(services =>
-                services.AddSingleton<ISessionStore>(new InMemorySessionStore(Clock))));
+                services.AddSingleton<ISessionStore>(new InMemorySessionStore(Clock)));
+            configure(web);
+        });
     }
 
     /// <summary><c>POST /api/sessions</c>, as the controller does; returns the wire response.</summary>

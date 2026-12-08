@@ -90,6 +90,11 @@ docker run --rm -v "$PWD:/repo" -w /repo rhysd/actionlint:1.7.12 -color   # work
 - **Node 25+ `localStorage`:** Node's own global `localStorage` is undefined without
   `--localstorage-file` and shadows jsdom's, so the controller's `npm test` sets
   `NODE_OPTIONS=--no-experimental-webstorage`. Keep it, or storage tests fail on CI's Node 26.
+- **Usage analytics:** GoatCounter (`lumessa.goatcounter.com`), cookieless. `count.js` on the
+  Pages site (footer partial) and the controller's `index.html`; the server records
+  `session-created`/`client-joined` events (`UsageEvents.cs`, on only when `GoatCounter__Url` +
+  `GoatCounter__Token` are set). Read counts with `scripts/usage-stats.sh [days]`. Keep it
+  anonymous: no IPs, user agents or personal data from the server, and the terms say so.
 - `pkill -f "Lumessa.Api"` self-matches the shell if the pattern is in the script — kill by port (`fuser -k 5000/tcp`) instead.
 
 ## Conventions
