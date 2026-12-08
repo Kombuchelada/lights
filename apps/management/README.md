@@ -1,6 +1,6 @@
 # Lumessa Controller
 
-The clinician-facing Angular app (zoneless, signals, standalone components) that
+The operator-facing Angular app (zoneless, signals, standalone components) that
 drives the light on the client in realtime. Live at <https://app.lumessa.xyz>.
 
 ```bash

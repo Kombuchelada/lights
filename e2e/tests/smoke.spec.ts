@@ -34,6 +34,7 @@ test('controller drives the client light through the server, and sees it rendere
   // Separate contexts: the controller and headset are different devices.
   const controller = await (await browser.newContext()).newPage();
   await controller.goto(controllerUrl);
+  await controller.getByLabel('I have read and agree to the terms of use.').check();
   await controller.getByRole('button', { name: 'Start session' }).click();
   // The session badge reads "Client Waiting <code>".
   const badge = controller.getByTitle('Session details');

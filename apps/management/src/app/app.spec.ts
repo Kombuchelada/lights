@@ -10,6 +10,38 @@ describe('App', () => {
     }).compileComponents();
   });
 
+  it('starts a session only once the current terms are accepted, remembered per browser', async () => {
+    localStorage.removeItem('lumessa.termsAccepted');
+    let el!: HTMLElement;
+    const render = async () => {
+      const fixture = TestBed.createComponent(App);
+      await fixture.whenStable();
+      fixture.detectChanges();
+      el = fixture.nativeElement as HTMLElement;
+      return fixture;
+    };
+    const startButton = () =>
+      Array.from(el.querySelectorAll('button')).find(
+        (b) => b.textContent?.trim() === 'Start session',
+      )!;
+
+    const fixture = await render();
+    expect(startButton().disabled).toBe(true);
+
+    el.querySelector<HTMLInputElement>('.terms-accept input')!.click();
+    await fixture.whenStable();
+    fixture.detectChanges();
+    expect(startButton().disabled).toBe(false);
+
+    await render(); // a reload in the same browser
+    expect(startButton().disabled).toBe(false);
+
+    // Acceptance of an older terms version doesn't carry over.
+    localStorage.setItem('lumessa.termsAccepted', JSON.stringify({ version: '2000-01-01' }));
+    await render();
+    expect(startButton().disabled).toBe(true);
+  });
+
   it('reflects the compact toggle onto the shell class', async () => {
     const fixture = TestBed.createComponent(App);
     await fixture.whenStable();

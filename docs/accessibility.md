@@ -5,7 +5,7 @@ The M7 a11y audit of the **controller** (`apps/management`) and **client**
 the surface accessible. Read with [`roadmap.md`](roadmap.md) (M7) and
 [`testing.md`](testing.md) (real-device verification).
 
-Target: **WCAG 2.1 AA**. The controller is the clinician-facing surface that
+Target: **WCAG 2.1 AA**. The controller is the operator-facing surface that
 must be fully keyboard- and screen-reader-operable; the client is a headset
 display whose only interaction is the join form and the photosensitivity
 consent gate.

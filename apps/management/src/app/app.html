@@ -112,7 +112,30 @@
         Create a session, then open the client on the participant's device (phone, tablet, or
         laptop) — scan the QR code or enter the session code.
       </p>
-      <button class="primary" (click)="start()" [disabled]="control.status() === 'connecting'">
+      <details class="terms" [open]="!termsAccepted()">
+        <summary>Terms of use</summary>
+        <div tabindex="0" role="region" aria-label="Terms of use">
+          @for (section of terms; track section.heading) {
+            <h2>{{ section.heading }}</h2>
+            <p>{{ section.body }}</p>
+          }
+        </div>
+      </details>
+      <p class="terms-accept">
+        <label>
+          <input
+            type="checkbox"
+            [checked]="termsAccepted()"
+            (change)="setTermsAccepted($any($event.target).checked)"
+          />
+          I have read and agree to the terms of use.
+        </label>
+      </p>
+      <button
+        class="primary"
+        (click)="start()"
+        [disabled]="!termsAccepted() || control.status() === 'connecting'"
+      >
         Start session
       </button>
     </section>

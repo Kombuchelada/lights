@@ -8,6 +8,16 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html). The versi
 
 ## [Unreleased]
 
+### Added
+
+- Terms of use on the controller: the operator ticks "I have read and agree" before **Start
+  session**. Acceptance is remembered per browser until the terms change.
+
+### Changed
+
+- Docs and the controller describe the person at the controller as the **operator**, not a
+  clinician: Lumessa is a general-purpose tool and makes no clinical claims.
+
 ## [0.5.0] - 2026-12-08
 
 The first tagged release. The session code alone no longer grants control of the light, tests now
@@ -95,7 +105,7 @@ repo. Auth0 accounts came and went within this release.
 
 ### Removed
 
-- Auth0 accounts. Clinician login (server JWT validation, a controller login, account-owned
+- Auth0 accounts. Operator login (server JWT validation, a controller login, account-owned
   sessions) shipped during this cycle and was then removed; anyone can start a session, and the
   6-character code is the only gate (ADR 0003).
 - Dead code: the unused C# wavelength converter and `ISessionStore.Remove`/`PurgeExpired`.

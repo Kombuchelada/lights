@@ -1,8 +1,8 @@
 # 0003 — Remove Auth0; no accounts for now
 
-**Status:** accepted (supersedes the Auth0 clinician-auth integration)
+**Status:** accepted (supersedes the Auth0 operator-auth integration)
 
-Lumessa shipped clinician login through Auth0 (custom domain
+Lumessa shipped operator login through Auth0 (custom domain
 `login.lumessa.xyz`, JWT bearer on `POST /api/sessions` and the hub's
 controller role, sessions scoped to the account's `sub`). In practice it was
 already switched off in production by a demo flag, and accounts aren't needed

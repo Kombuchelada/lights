@@ -517,6 +517,7 @@ async function record(urls) {
   // 1. Start a session and join it from the client by code.
   await say(0, 'Start a session', 'The controller gets a 6-character code.');
   await pause(1500);
+  await ctl.getByLabel('I have read and agree to the terms of use.').check();
   await ctl.getByRole('button', { name: 'Start session' }).click();
   const code = (await ctl.locator('.code-method .code').innerText()).trim();
   await pause(1500);
