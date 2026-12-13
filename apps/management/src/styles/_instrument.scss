@@ -1,0 +1,265 @@
+/* Shared primitives of the instrument look: keys, segmented key rows, black
+ * dot-matrix displays, engraved section names, hints, status pips and the
+ * graduated ("vernier") slider. Global so the look's components and the
+ * new-look notice share one definition. Scoped with :where() so the scope adds
+ * no specificity and component styles can still refine these classes. */
+
+$look: ':where(html[data-look="instrument"])';
+
+#{$look} body {
+  color: var(--ink);
+  font: 400 0.875rem / 1.45 var(--font-text);
+  font-variant-numeric: tabular-nums;
+  -webkit-font-smoothing: antialiased;
+}
+
+#{$look} :focus-visible {
+  outline: 3px solid var(--signal);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 8px var(--ink);
+}
+
+/* ── Keys: rounded-square hardware keys that sink when pressed ─────────────── */
+#{$look} .key {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 34px;
+  padding: 0 13px;
+  border: 1px solid var(--keyside);
+  border-radius: 7px;
+  background: var(--keycap);
+  color: var(--ink);
+  box-shadow:
+    0 2px 0 var(--keyside),
+    0 3px 4px rgb(0 0 0 / 8%);
+  font: 500 0.875rem / 1.2 var(--font-text);
+  text-decoration: none;
+  cursor: pointer;
+}
+
+#{$look} .key:hover {
+  background: var(--key-hover);
+}
+
+#{$look} .key:active {
+  transform: translateY(2px);
+  box-shadow: 0 0 0 var(--keyside);
+}
+
+#{$look} .key[aria-pressed='true'],
+#{$look} .key[aria-checked='true'] {
+  background: var(--ink);
+  color: var(--keycap);
+  border-color: var(--ink);
+  transform: translateY(2px);
+  box-shadow: inset 0 2px 3px rgb(0 0 0 / 60%);
+}
+
+#{$look} .key:disabled {
+  cursor: default;
+  opacity: 0.5;
+}
+
+#{$look} .key.signal {
+  background: var(--signal);
+  border-color: var(--signal-edge);
+  color: var(--on-signal);
+  box-shadow:
+    0 2px 0 var(--signal-edge),
+    0 3px 4px rgb(0 0 0 / 10%);
+  font-weight: 700;
+}
+
+#{$look} .key.signal:hover {
+  background: var(--signal-hover);
+}
+
+/* Square ±1 step keys. */
+#{$look} .key.sq {
+  width: 28px;
+  min-height: 28px;
+  padding: 0;
+  font-size: 1rem;
+}
+
+#{$look} .key app-icon {
+  width: 16px;
+  height: 16px;
+}
+
+/* A row of keys acting as one choice (radiogroup). */
+#{$look} .seg {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding-bottom: 2px;
+}
+
+/* ── Black dot-matrix display window ───────────────────────────────────────── */
+#{$look} .oled {
+  background: var(--oled);
+  color: var(--oled-text);
+  border-radius: 6px;
+  box-shadow:
+    0 0 0 3px var(--oled-bezel),
+    0 0 0 4px var(--keyside);
+  padding: 10px 12px 9px;
+}
+
+/* Never for the session code: in this face M reads as H, and people type the code. */
+#{$look} .dotnum {
+  font: 900 2.6rem / 0.9 var(--font-dot);
+  letter-spacing: 0.04em;
+}
+
+/* ── Engraved section names with a small range note ───────────────────────── */
+#{$look} .engr {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0 0 16px;
+  color: var(--ink);
+  font: 500 0.75rem / 1.2 var(--font-text);
+  letter-spacing: 0.07em;
+  text-transform: lowercase;
+}
+
+#{$look} .part {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--engrave);
+  font-weight: 400;
+  letter-spacing: 0.04em;
+}
+
+#{$look} .part::before {
+  content: '';
+  width: 18px;
+  height: 1px;
+  background: var(--rule);
+}
+
+#{$look} .hint {
+  max-width: 60ch;
+  margin: 8px 0 0;
+  color: var(--engrave);
+  font-size: 0.75rem;
+}
+
+/* Status pip: hollow ring = off/waiting, filled = on/connected. */
+#{$look} .pip {
+  flex: none;
+  width: 12px;
+  height: 12px;
+  border: 2px solid var(--ink);
+  border-radius: 50%;
+}
+
+#{$look} .pip.on {
+  background: var(--ink);
+}
+
+/* ── Graduated slider: a range input over a printed scale ──────────────────── */
+#{$look} .vern {
+  position: relative;
+  height: 38px;
+}
+
+#{$look} .vern::before {
+  content: '';
+  position: absolute;
+  left: 6px;
+  right: 6px;
+  bottom: 0;
+  height: 9px;
+  background:
+    linear-gradient(to right, var(--ink) 1px, transparent 1px) 0 0 / calc((100% - 1px) / 4) 9px
+      repeat-x,
+    linear-gradient(to right, var(--rule) 1px, transparent 1px) 0 0 / calc((100% - 1px) / 20) 5px
+      repeat-x;
+  pointer-events: none;
+}
+
+/* The 15–25 Hz high-risk band, hatched on the scale. Set --b0/--b1 (0..1). */
+#{$look} .vern.band::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: calc(6px + (100% - 12px) * var(--b0));
+  width: calc((100% - 12px) * (var(--b1) - var(--b0)));
+  height: 12px;
+  border-inline: 1px solid var(--ink);
+  background: repeating-linear-gradient(-45deg, var(--ink) 0 1.5px, transparent 1.5px 4.5px);
+  pointer-events: none;
+}
+
+#{$look} .vern input[type='range'] {
+  appearance: none;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 26px;
+  margin: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+#{$look} .vern input[type='range']::-webkit-slider-runnable-track {
+  height: 5px;
+  border-radius: 3px;
+  background: var(--track);
+  box-shadow: inset 0 1px 1px rgb(0 0 0 / 45%);
+}
+
+#{$look} .vern input[type='range']::-moz-range-track {
+  height: 5px;
+  border-radius: 3px;
+  background: var(--track);
+}
+
+#{$look} .vern input[type='range']::-webkit-slider-thumb {
+  appearance: none;
+  width: 24px;
+  height: 24px;
+  margin-top: -9.5px;
+  border: 1px solid var(--keyside);
+  border-radius: 6px;
+  background:
+    linear-gradient(var(--ink), var(--ink)) 50% 50% / 2px 12px no-repeat,
+    var(--keycap);
+  box-shadow:
+    0 2px 0 var(--keyside),
+    0 3px 5px rgb(0 0 0 / 20%);
+}
+
+#{$look} .vern input[type='range']::-moz-range-thumb {
+  width: 22px;
+  height: 22px;
+  border: 1px solid var(--keyside);
+  border-radius: 6px;
+  background:
+    linear-gradient(var(--ink), var(--ink)) 50% 50% / 2px 12px no-repeat,
+    var(--keycap);
+  box-shadow: 0 2px 0 var(--keyside);
+}
+
+#{$look} .vern input[type='range']:focus-visible {
+  outline: none;
+  box-shadow: none;
+}
+
+#{$look} .vern input[type='range']:focus-visible::-webkit-slider-thumb {
+  box-shadow:
+    0 0 0 3px var(--signal),
+    0 0 0 6px var(--ink);
+}
+
+#{$look} .vern input[type='range']:focus-visible::-moz-range-thumb {
+  box-shadow:
+    0 0 0 3px var(--signal),
+    0 0 0 6px var(--ink);
+}

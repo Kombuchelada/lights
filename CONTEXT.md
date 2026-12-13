@@ -35,6 +35,30 @@ _Avoid_: viewer, display, screen.
 
 ## Controller layout
 
+### Look
+
+The controller's whole visual design, chosen per browser under **Look** in the
+masthead. **Instrument** (the default) is a light instrument panel with a
+spectrum ruler, an eyepiece preview and engraved control regions; **Classic** is
+the original card layout, kept as an option for now (ADR 0012). Independent of
+the light/dark **theme**. The terms below from _Control card_ to _Sticky preview_
+describe the Classic look only.
+_Avoid_: skin, mode (collides with render mode), layout.
+
+### New-look notice
+
+The one-time strip under the masthead that announces the Instrument look and
+says how to switch back to Classic. Closed for good by **Keep the new look**,
+**Switch to classic**, or picking a look.
+_Avoid_: banner, popup, toast.
+
+### Control region
+
+An Instrument-look group of related controls under an engraved name (Color,
+Light, Position, Stereo, Effects), separated by grooves rather than boxed as
+cards.
+_Avoid_: card (that is the Classic look), panel, section.
+
 ### Control card
 
 A bordered panel grouping one set of related controls. The cards are **Color**,
@@ -121,9 +145,10 @@ _Avoid_: "the linter" (ambiguous — Angular/TS also lint).
 
 ### Component patterns
 
-Reusable controller UI primitives (`.card`, `.field`, `.seg-btn`, `.swatch`,
-`.hint`, `.step-btn`…). Today live inside `app-root`'s emulated-encapsulation
-styles, so a new page cannot yet reuse them. Making them shareable is future
+Reusable controller UI primitives. The Classic look's (`.card`, `.field`,
+`.seg-btn`, `.swatch`, `.hint`, `.step-btn`…) live inside its component styles,
+so a new page cannot reuse them; the Instrument look's (`.key`, `.seg`, `.oled`,
+`.engr`, `.hint`, `.vern`…) are global, in `src/styles/_instrument.scss`. Making them shareable is future
 design-system work and is **separate from tokens** — tokens fix values,
 component patterns fix structure.
 _Avoid_: components (collides with Angular `@Component`).

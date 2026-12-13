@@ -31,6 +31,22 @@
       }
     </div>
 
+    <div class="seg look-toggle" role="radiogroup" aria-label="Look">
+      @for (opt of lookOptions; track opt.value) {
+        <button
+          type="button"
+          class="seg-btn"
+          role="radio"
+          [class.on]="look.look() === opt.value"
+          [attr.aria-checked]="look.look() === opt.value"
+          [title]="opt.label + ' look'"
+          (click)="setLook(opt.value)"
+        >
+          {{ opt.label }}
+        </button>
+      }
+    </div>
+
     @if (control.session(); as session) {
       <div class="session-badge-wrap">
         <button

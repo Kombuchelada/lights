@@ -8,7 +8,7 @@ working light-control prototype. Domain vocabulary: `CONTEXT.md`.
 ## Layout
 
 - `server/` — ASP.NET Core (net10.0) minimal API + **SignalR** `ControlHub`; `Lumessa.Core` (DTOs, limits, sessions), `Lumessa.Api.Tests` (xUnit).
-- `apps/management/` — Angular 21 **zoneless, signals** controller.
+- `apps/management/` — Angular 21 **zoneless, signals** controller. Two **looks** share `ControllerBase`: `instrument/` (default) and `classic/` ([ADR 0012](docs/adr/0012-instrument-look.md)).
 - `apps/client/` — vanilla TS + Vite **PWA**, pure-black canvas renderer (Vitest: `frameAt`, `ClientSession`).
 - `packages/protocol/` — shared TS types/limits; **mirrors the C# DTOs**.
 - `e2e/` — Playwright smoke (own npm package): real server + both dev front-ends on 5100/4300/5273; `E2E_REUSE=1` reuses running ones.
@@ -81,6 +81,9 @@ docker run --rm -v "$PWD:/repo" -w /repo rhysd/actionlint:1.7.12 -color   # work
   joined code is kept in `sessionStorage` (cleared on `onSessionEnded`) and replayed
   through the same auto-join path as a `?code=` URL. The join overlay also
   auto-shows when the controller or session drops (`onControllerLeft`/`onSessionEnded`).
+- **Controller looks:** a new control goes in **both** `instrument/instrument.html` and
+  `classic/classic.html`; logic goes in `controller-base.ts`. Instrument styles use the
+  `html[data-look='instrument']` tokens; the session code is never set in the dot-matrix face.
 - **Controller icons** are inline SVG via `<app-icon name="…">` (`src/app/icon.ts`) —
   add a path there; don't use emoji (they render inconsistently per platform).
 - **Terms of use:** the controller's **Start session** stays disabled until the operator

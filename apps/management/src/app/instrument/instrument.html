@@ -1,0 +1,716 @@
+<div class="frame" [class.live]="!!control.session()">
+  <header class="masthead">
+    <h1 class="wordmark">Lumessa<small>controller</small></h1>
+
+    <div class="settings">
+      <div class="setting">
+        <span class="setting-name" id="theme-name">Theme</span>
+        <div class="seg" role="radiogroup" aria-label="Theme">
+          @for (opt of themeOptions; track opt.value) {
+            <button
+              type="button"
+              class="key icon-key"
+              role="radio"
+              [attr.aria-checked]="theme.mode() === opt.value"
+              [attr.aria-label]="opt.label"
+              [title]="opt.label + ' theme'"
+              (click)="setTheme(opt.value)"
+            >
+              <app-icon [name]="opt.icon" />
+            </button>
+          }
+        </div>
+      </div>
+      <div class="setting" [class.flagged]="look.noticeOpen()">
+        <span class="setting-name">Look</span>
+        <div class="seg" role="radiogroup" aria-label="Look">
+          @for (opt of lookOptions; track opt.value) {
+            <button
+              type="button"
+              class="key"
+              role="radio"
+              [attr.aria-checked]="look.look() === opt.value"
+              (click)="setLook(opt.value)"
+            >
+              {{ opt.label }}
+            </button>
+          }
+        </div>
+      </div>
+    </div>
+  </header>
+
+  @if (look.noticeOpen()) {
+    <app-look-notice />
+  }
+
+  @if (control.session(); as session) {
+    <div class="left">
+      <section class="scope" aria-label="Preview of what the client sees">
+        <div class="scope-head">
+          <span class="mini-code oled">{{ session.code }}</span>
+          <span class="conn">
+            <span class="pip" [class.on]="control.clientConnected()" aria-hidden="true"></span>
+            {{ control.clientConnected() ? 'Client connected' : 'Waiting for client…' }}
+          </span>
+        </div>
+        <app-eyepieces [state]="state()" [color]="hex()" />
+        <nav class="jump" aria-label="Jump to controls">
+          @for (r of regions; track r.id) {
+            <button type="button" class="key" (click)="jump(r.id)">{{ r.label }}</button>
+          }
+        </nav>
+      </section>
+
+      <dl class="readouts" aria-label="Stimulus summary">
+        <div>
+          <dt>Mode</dt>
+          <dd>{{ modeLabel() }}</dd>
+        </div>
+        <div>
+          <dt>Flicker</dt>
+          <dd>{{ hzLabel(flickerHz()) }}</dd>
+        </div>
+        <div>
+          <dt>A/B background</dt>
+          <dd>{{ hzLabel(abHz()) }}</dd>
+        </div>
+        <div>
+          <dt>Sweep</dt>
+          <dd>{{ hzLabel(sweepHz()) }}</dd>
+        </div>
+      </dl>
+
+      <section class="plate session" aria-labelledby="session-name">
+        <h2 class="engr" id="session-name">Session</h2>
+        <div class="code-win oled">
+          <svg viewBox="0 0 26 26" aria-hidden="true">
+            <rect x="7" y="2.5" width="12" height="21" rx="2.5" />
+            <path d="M11 20.5h4" />
+            <circle cx="13" cy="11" r="3" />
+          </svg>
+          <p class="code"><span class="sr-only">Session code </span>{{ session.code }}</p>
+          <small>type it at {{ joinHost() }}</small>
+        </div>
+        <ul class="status" role="status" aria-live="polite">
+          <li>
+            <span class="pip" [class.on]="control.clientConnected()" aria-hidden="true"></span>
+            {{ control.clientConnected() ? 'Client connected' : 'Waiting for client…' }}
+          </li>
+          @if (control.clientConnected() && hasRenderConfirmation()) {
+            <li>
+              @if (rendered()) {
+                <app-icon name="check" /> Rendered on client
+              } @else {
+                <span class="pip" aria-hidden="true"></span> Sending to client…
+              }
+              <em>{{ roundTripMs() }} ms round-trip</em>
+            </li>
+          }
+        </ul>
+        <div class="actions">
+          <button type="button" class="key" (click)="copyLink()">
+            @if (copied()) {
+              <app-icon name="check" /> Copied
+            } @else {
+              Copy link
+            }
+          </button>
+          <a class="key" [href]="mailtoHref()"><app-icon name="mail" /> Email link</a>
+          <button
+            type="button"
+            class="key"
+            [attr.aria-expanded]="qrOpen()"
+            aria-controls="join-qr"
+            (click)="toggleQr()"
+          >
+            {{ qrOpen() ? 'Hide QR code' : 'Show QR code' }}
+          </button>
+        </div>
+        @if (qrOpen()) {
+          <div class="qr" id="join-qr">
+            <app-qr [value]="session.joinUrl" />
+          </div>
+        }
+        <details class="help">
+          <summary>Need help connecting a client device?</summary>
+          <p>
+            The client is whatever screen the participant looks at — a phone, tablet, or laptop. It
+            just needs a web browser; there's nothing to install.
+          </p>
+          <p>
+            <strong>Scan the QR code</strong> — fastest when the device is with you. Open its camera
+            and point it at the code, then tap the link that pops up. On iPhone, use the built-in
+            Camera app.
+          </p>
+          <p>
+            <strong>Type the code</strong> — good across a room or over the phone. On the device,
+            open <strong>{{ joinHost() }}</strong> and enter the code shown above.
+          </p>
+          <p>
+            <strong>Send the link</strong> — best for remote sessions. Use <em>Copy link</em> or
+            <em>Email link</em> to get it onto the device, then open it there.
+          </p>
+          <p>
+            Not connecting? Make sure the device has internet, double-check the code, and confirm it
+            still says “Waiting for client…”. Codes stop working once the session ends — just start
+            a new session to get a fresh one.
+          </p>
+        </details>
+      </section>
+    </div>
+
+    <main class="main">
+      <section class="ruler" aria-labelledby="wl-name">
+        <div class="ruler-head">
+          <h2 class="engr" id="wl-name">Wavelength</h2>
+          <span class="part">{{ limits.wavelengthNm.min }}–{{ limits.wavelengthNm.max }} nm</span>
+        </div>
+        <app-spectrum-ruler
+          [nm]="wavelength()"
+          [manual]="!usingWavelength()"
+          (nmChange)="onWavelength('' + $event)"
+        />
+        <div class="ruler-foot">
+          <p class="hint">
+            Drag the cursor or use the arrow keys; Shift moves 10 nm. Editing red, green or blue
+            switches back to manual color.
+          </p>
+          <div class="steps">
+            <button
+              type="button"
+              class="key sq"
+              aria-label="Decrease wavelength by 1 nanometer"
+              (click)="stepWavelength(-1)"
+            >
+              −
+            </button>
+            <button
+              type="button"
+              class="key sq"
+              aria-label="Increase wavelength by 1 nanometer"
+              (click)="stepWavelength(1)"
+            >
+              +
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <div class="bench">
+        <div class="stack">
+          <section class="region" id="region-color" aria-labelledby="color-name">
+            <h2 class="engr" id="color-name">Color <span class="part">r/g/b 0–255</span></h2>
+            <div class="presets">
+              @for (preset of presets; track preset.label) {
+                <div class="pkey">
+                  <span aria-hidden="true">{{ preset.label }}</span>
+                  <button
+                    type="button"
+                    class="chip"
+                    [attr.aria-pressed]="isPreset(preset.rgb)"
+                    [attr.aria-label]="preset.label"
+                    (click)="setPreset(preset.rgb)"
+                  >
+                    <i
+                      [style.background]="
+                        'rgb(' + preset.rgb.r + ',' + preset.rgb.g + ',' + preset.rgb.b + ')'
+                      "
+                    ></i>
+                  </button>
+                </div>
+              }
+            </div>
+
+            <div class="memory">
+              <button type="button" class="key signal" (click)="saveColor()">
+                <app-icon name="plus" /> Save
+              </button>
+              @for (slot of memory(); track $index) {
+                <button
+                  type="button"
+                  class="slot"
+                  [disabled]="!slot"
+                  [attr.aria-label]="
+                    slot ? 'Recall memory ' + ($index + 1) : 'Memory ' + ($index + 1) + ' empty'
+                  "
+                  (click)="recallSlot($index)"
+                >
+                  <span aria-hidden="true">M{{ $index + 1 }}</span>
+                  @if (slot) {
+                    <i [style.background]="'rgb(' + slot.r + ',' + slot.g + ',' + slot.b + ')'"></i>
+                  }
+                </button>
+              }
+              <label class="custom">
+                <input
+                  type="color"
+                  [value]="hex()"
+                  (input)="onHexInput($any($event.target).value)"
+                  aria-label="Custom color"
+                />
+                <span>Custom</span>
+              </label>
+            </div>
+            <p class="hint">
+              Save stashes the current color; M1–M4 recall it. Cleared when you reload.
+            </p>
+
+            @for (ch of channels; track ch.key) {
+              <div class="chan">
+                <span class="chan-name"
+                  ><b aria-hidden="true">{{ ch.letter }}</b
+                  ><span class="lbl">{{ ch.name }}</span></span
+                >
+                <button
+                  type="button"
+                  class="key sq"
+                  [attr.aria-label]="'Decrease ' + ch.name.toLowerCase() + ' by 1'"
+                  (click)="stepChannel(ch.key, -1)"
+                >
+                  −
+                </button>
+                <div class="vern">
+                  <input
+                    type="range"
+                    min="0"
+                    max="255"
+                    [value]="color()[ch.key]"
+                    (input)="onChannel(ch.key, $any($event.target).value)"
+                    [attr.aria-label]="ch.name + ' channel (0–255)'"
+                  />
+                </div>
+                <button
+                  type="button"
+                  class="key sq"
+                  [attr.aria-label]="'Increase ' + ch.name.toLowerCase() + ' by 1'"
+                  (click)="stepChannel(ch.key, 1)"
+                >
+                  +
+                </button>
+                <span class="val">{{ color()[ch.key] }}</span>
+              </div>
+            }
+
+            <div class="row">
+              <span id="lock-name">Lock channels</span>
+              <div class="seg" role="radiogroup" aria-labelledby="lock-name">
+                @for (opt of lockOptions; track opt.value) {
+                  <button
+                    type="button"
+                    class="key"
+                    role="radio"
+                    [attr.aria-checked]="lock() === opt.value"
+                    (click)="setLock(opt.value)"
+                  >
+                    {{ opt.label }}
+                  </button>
+                }
+              </div>
+            </div>
+            <p class="hint">Locked channels move together when you drag any one of them.</p>
+          </section>
+
+          <section class="region" id="region-stereo" aria-labelledby="stereo-name">
+            <h2 class="engr" id="stereo-name">
+              Stereo <span class="part">13 points per eye</span>
+            </h2>
+            <div class="seg" role="radiogroup" aria-label="Stereo render mode">
+              @for (opt of modeOptions; track opt.value) {
+                <button
+                  type="button"
+                  class="key"
+                  role="radio"
+                  [attr.aria-checked]="mode() === opt.value"
+                  (click)="setMode(opt.value)"
+                >
+                  {{ opt.label }}
+                </button>
+              }
+            </div>
+            <p class="hint">
+              @if (isStereo()) {
+                Each eye's pane shows the positions picked on its dial.
+                @if (mode() === 'paired') {
+                  Paired mode mirrors every position to both eyes.
+                }
+              } @else {
+                Mono is the single full-screen circle. Pick a stereo mode to split the screen into
+                left and right panes, each driven by its eye's dial.
+              }
+            </p>
+
+            <div class="dials" [class.off]="!isStereo()">
+              @for (eye of eyeNames; track eye) {
+                <div class="dial-wrap">
+                  <span>{{ eye === 'left' ? 'Left eye' : 'Right eye' }}</span>
+                  <div
+                    class="dial"
+                    role="group"
+                    [attr.aria-label]="(eye === 'left' ? 'Left' : 'Right') + ' eye targeting grid'"
+                  >
+                    @for (cell of gridCells; track cell.index) {
+                      <button
+                        type="button"
+                        class="hour"
+                        [style.left.%]="cell.left"
+                        [style.top.%]="cell.top"
+                        [disabled]="!isStereo()"
+                        [attr.aria-pressed]="isCellOn(eye, cell.index)"
+                        [attr.aria-label]="hourLabel(cell.index)"
+                        (click)="toggleCell(eye, cell.index)"
+                      >
+                        {{ cell.label }}
+                      </button>
+                    }
+                  </div>
+                </div>
+              }
+            </div>
+
+            @if (isStereo()) {
+              <div class="two">
+                <div class="field">
+                  <div class="field-head">
+                    <span>Aperture</span><span class="val">{{ aperturePct() }}%</span>
+                  </div>
+                  <div class="vern">
+                    <input
+                      type="range"
+                      min="0"
+                      max="100"
+                      [value]="aperturePct()"
+                      (input)="onAperture($any($event.target).value)"
+                      aria-label="Aperture dot size percent"
+                    />
+                  </div>
+                </div>
+                <div class="field">
+                  <div class="field-head">
+                    <span>Eye distance</span><span class="val">{{ eyeDistancePct() }}</span>
+                  </div>
+                  <div class="vern">
+                    <input
+                      type="range"
+                      min="-100"
+                      max="100"
+                      [value]="eyeDistancePct()"
+                      (input)="onEyeDistance($any($event.target).value)"
+                      aria-label="Interpupillary pane offset"
+                    />
+                  </div>
+                </div>
+              </div>
+              <p class="hint">
+                Eye distance shifts the two panes apart (positive) or together (negative).
+              </p>
+
+              <div class="knobs">
+                <div class="knob-wrap">
+                  <span>Left rotation</span>
+                  <app-rotary-knob
+                    [value]="leftRotation()"
+                    label="Left eye rotation"
+                    (valueChange)="onRotation('left', '' + $event)"
+                  />
+                  <span class="val">{{ leftRotation() }}°</span>
+                </div>
+                <div class="knob-wrap">
+                  <span>Right rotation</span>
+                  <app-rotary-knob
+                    [value]="rightRotation()"
+                    label="Right eye rotation"
+                    (valueChange)="onRotation('right', '' + $event)"
+                  />
+                  <span class="val">{{ rightRotation() }}°</span>
+                </div>
+                <button
+                  type="button"
+                  class="key"
+                  [attr.aria-pressed]="rotationLock()"
+                  (click)="setRotationLock(!rotationLock())"
+                >
+                  <app-icon name="lock" /> Rotate both eyes together
+                </button>
+              </div>
+              <p class="hint">
+                Turn a knob by dragging around it, or use the arrow keys; Shift turns 15°.
+              </p>
+            }
+          </section>
+        </div>
+
+        <div class="stack">
+          <section class="region" id="region-light" aria-labelledby="light-name">
+            <h2 class="engr" id="light-name">Light <span class="part">0–100 %</span></h2>
+            <div class="field">
+              <div class="field-head">
+                <span>Brightness</span><span class="big">{{ brightnessPct() }}%</span>
+              </div>
+              <div class="vern">
+                <input
+                  type="range"
+                  min="0"
+                  max="100"
+                  [value]="brightnessPct()"
+                  (input)="onBrightness($any($event.target).value)"
+                  aria-label="Brightness percent"
+                />
+              </div>
+            </div>
+            <div class="field">
+              <div class="field-head">
+                <span>Size</span><span class="big">{{ radiusPct() }}%</span>
+              </div>
+              <div class="vern">
+                <input
+                  type="range"
+                  min="0"
+                  max="100"
+                  [value]="radiusPct()"
+                  (input)="onRadius($any($event.target).value)"
+                  aria-label="Light size percent"
+                />
+              </div>
+            </div>
+          </section>
+
+          <section class="region" id="region-position" aria-labelledby="position-name">
+            <h2 class="engr" id="position-name">Position <span class="part">x/y</span></h2>
+            <div class="stage">
+              <app-position-plate
+                [x]="state().shape.x"
+                [y]="state().shape.y"
+                (moved)="setPosition($event)"
+              />
+              <div class="xy">
+                <div class="field">
+                  <div class="field-head">
+                    <span>Across</span><span class="big">{{ xPct() }}%</span>
+                  </div>
+                  <div class="vern">
+                    <input
+                      type="range"
+                      min="0"
+                      max="100"
+                      [value]="xPct()"
+                      (input)="onX($any($event.target).value)"
+                      [attr.aria-label]="'Horizontal position, ' + xPct() + ' percent'"
+                    />
+                  </div>
+                </div>
+                <div class="field">
+                  <div class="field-head">
+                    <span>Down</span><span class="big">{{ yPct() }}%</span>
+                  </div>
+                  <div class="vern">
+                    <input
+                      type="range"
+                      min="0"
+                      max="100"
+                      [value]="yPct()"
+                      (input)="onY($any($event.target).value)"
+                      [attr.aria-label]="'Vertical position, ' + yPct() + ' percent'"
+                    />
+                  </div>
+                </div>
+                <button type="button" class="key" (click)="center()">Center</button>
+              </div>
+            </div>
+            <p class="hint">Drag the mark, or use the Across and Down sliders.</p>
+          </section>
+
+          <section class="region" id="region-effects" aria-labelledby="effects-name">
+            <h2 class="engr" id="effects-name">
+              Effects <span class="part">0–60 hz, sweep 0–5 hz</span>
+            </h2>
+
+            <div class="sub">
+              <div class="field-head">
+                <h3>Flicker</h3>
+                <span class="big">{{ hzLabel(flickerHz()) }}</span>
+              </div>
+              <div class="vern band" [style.--b0]="bandStart" [style.--b1]="bandEnd">
+                <input
+                  type="range"
+                  [min]="limits.flickerHz.min"
+                  [max]="limits.flickerHz.max"
+                  step="1"
+                  [value]="flickerHz()"
+                  (input)="onFlicker($any($event.target).value)"
+                  aria-label="Flicker frequency in hertz"
+                />
+              </div>
+              <p class="band-note">
+                <i aria-hidden="true"></i>{{ riskBand.min }}–{{ riskBand.max }} Hz is the high-risk
+                band
+              </p>
+              <div role="status" aria-live="polite">
+                @if (flickerRisk() === 'high') {
+                  <p class="warn high">
+                    <app-icon name="alert" /> High-risk band ({{ riskBand.min }}–{{ riskBand.max }}
+                    Hz). These frequencies are the most likely to trigger photosensitive seizures.
+                    The client must give explicit consent before any flicker is shown.
+                  </p>
+                } @else if (flickerRisk() === 'caution') {
+                  <p class="warn">
+                    <app-icon name="alert" /> Flashing light can trigger seizures in people with
+                    photosensitive epilepsy. The client must consent before flicker is rendered.
+                  </p>
+                }
+              </div>
+              @if (flickerHz() > 0) {
+                <button type="button" class="key stop" (click)="stopFlicker()">Stop flicker</button>
+              }
+            </div>
+
+            <div class="sub">
+              <div class="field-head">
+                <h3>A/B background</h3>
+                <span class="big">{{ hzLabel(abHz()) }}</span>
+              </div>
+              <label class="custom">
+                <input
+                  type="color"
+                  [value]="abHex()"
+                  (input)="onAbColor($any($event.target).value)"
+                  aria-label="A/B background color"
+                />
+                <span>{{ abHex() }}</span>
+              </label>
+              <p class="hint">A second backdrop color for contrast protocols.</p>
+              <div class="vern band" [style.--b0]="bandStart" [style.--b1]="bandEnd">
+                <input
+                  type="range"
+                  [min]="limits.abHz.min"
+                  [max]="limits.abHz.max"
+                  step="1"
+                  [value]="abHz()"
+                  (input)="onAbHz($any($event.target).value)"
+                  aria-label="A/B background alternation frequency in hertz"
+                />
+              </div>
+              <p class="hint">
+                0 Hz = steady color. Above 0, the backdrop flashes between black and the color.
+              </p>
+              <div role="status" aria-live="polite">
+                @if (abRisk() === 'high') {
+                  <p class="warn high">
+                    <app-icon name="alert" /> High-risk band ({{ riskBand.min }}–{{ riskBand.max }}
+                    Hz). A full-screen flashing background is a seizure risk; the client must
+                    consent before it is shown.
+                  </p>
+                } @else if (abRisk() === 'caution') {
+                  <p class="warn">
+                    <app-icon name="alert" /> An alternating background flashes the whole screen.
+                    The client must consent before it is rendered.
+                  </p>
+                }
+              </div>
+              @if (abHz() > 0) {
+                <button type="button" class="key stop" (click)="stopAb()">Stop A/B</button>
+              }
+            </div>
+
+            <div class="sub">
+              <div class="field-head">
+                <h3>Sweep</h3>
+                <span class="big">{{ hzLabel(sweepHz()) }}</span>
+              </div>
+              <div class="vern">
+                <input
+                  type="range"
+                  [min]="limits.sweepHz.min"
+                  [max]="limits.sweepHz.max"
+                  step="0.1"
+                  [value]="sweepHz()"
+                  (input)="onSweepHz($any($event.target).value)"
+                  aria-label="Sweep oscillation rate in hertz"
+                />
+              </div>
+              <p class="hint">
+                Oscillates the light back and forth, scanner-style. 0 Hz = off. The client animates
+                it locally.
+              </p>
+              <div class="row">
+                <span id="axis-name">Axis</span>
+                <div class="seg" role="radiogroup" aria-labelledby="axis-name">
+                  @for (opt of axisOptions; track opt.value) {
+                    <button
+                      type="button"
+                      class="key"
+                      role="radio"
+                      [attr.aria-checked]="sweepAxis() === opt.value"
+                      (click)="setSweepAxis(opt.value)"
+                    >
+                      {{ opt.label }}
+                    </button>
+                  }
+                </div>
+              </div>
+              <div class="field">
+                <div class="field-head">
+                  <span>Travel</span><span class="val">{{ sweepRangePct() }}%</span>
+                </div>
+                <div class="vern">
+                  <input
+                    type="range"
+                    min="0"
+                    max="100"
+                    [value]="sweepRangePct()"
+                    (input)="onSweepRange($any($event.target).value)"
+                    aria-label="Sweep amplitude percent"
+                  />
+                </div>
+              </div>
+              <p class="hint">How far the light travels from its base position.</p>
+              @if (sweeping()) {
+                <button type="button" class="key stop" (click)="stopSweep()">Stop sweep</button>
+              }
+            </div>
+          </section>
+        </div>
+      </div>
+    </main>
+  } @else {
+    <main class="welcome plate">
+      <h2 class="engr">Start a session</h2>
+      <p>
+        Create a session, then open the client on the participant's device (phone, tablet, or
+        laptop) — scan the QR code or enter the session code.
+      </p>
+      <details class="terms" [open]="!termsAccepted()">
+        <summary>Terms of use</summary>
+        <div tabindex="0" role="region" aria-label="Terms of use">
+          @for (section of terms; track section.heading) {
+            <h3>{{ section.heading }}</h3>
+            <p>{{ section.body }}</p>
+          }
+        </div>
+      </details>
+      <p class="terms-accept">
+        <label>
+          <input
+            type="checkbox"
+            [checked]="termsAccepted()"
+            (change)="setTermsAccepted($any($event.target).checked)"
+          />
+          I have read and agree to the terms of use.
+        </label>
+      </p>
+      <div class="start-row">
+        <button
+          type="button"
+          class="key start"
+          (click)="start()"
+          [disabled]="!termsAccepted() || control.status() === 'connecting'"
+        >
+          Start session
+        </button>
+        <span class="conn-status" role="status" aria-live="polite">
+          <span class="sr-only">Connection: </span>{{ control.status() }}
+        </span>
+      </div>
+    </main>
+  }
+</div>

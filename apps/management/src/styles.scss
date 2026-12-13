@@ -1,3 +1,5 @@
+@use 'styles/instrument';
+
 /* Global theme tokens. The active theme is set by ThemeService on
  * <html data-theme="…">; `:root` holds the dark defaults, overridden for light. */
 
@@ -67,6 +69,58 @@ html[data-theme='light'] {
   --ok: #15803d;
   --warn: #b45309;
   --danger: #dc2626;
+}
+
+/* ── Instrument look ────────────────────────────────────────────────────────
+ * Tokens for the instrument look (`<html data-look="instrument">`, set by
+ * LookService): a machined-aluminum panel, black dot-matrix displays and one
+ * signal orange. The chrome is neutral; the only other hue on screen is the
+ * stimulus itself. The classic look keeps using the tokens above. */
+html[data-look='instrument'] {
+  color-scheme: light;
+  --enamel: #dcddda; /* page panel */
+  --plate: #edeeeb; /* raised plates, eyepiece housing */
+  --hi: #f8f8f6; /* top-edge highlight on grooves */
+  --ink: #1b1c1b; /* text, outlines, pressed keys */
+  --engrave: #50534f; /* secondary text — 6.3:1 on enamel */
+  --rule: #a6a8a4; /* grooves, minor graduations */
+  --keycap: #f4f4f2;
+  --key-hover: #fff;
+  --keyside: #b4b6b2; /* key edges and shadows */
+  --track: #9d9f9b; /* slider track */
+  --signal: #ff5a1f; /* save key, ruler index tab, focus ring */
+  --signal-edge: #c4400f;
+  --signal-hover: #ff6d37;
+  --on-signal: #1b1c1b; /* 6.6:1 on --signal, in both themes */
+  --oled: #000;
+  --oled-text: #fff;
+  --oled-dim: #cfcfcf;
+  --oled-bezel: #2a2b2a;
+  --knurl-a: #3a3b3a; /* rotary knob grip */
+  --knurl-b: #1b1c1b;
+  --knob-face-a: #4a4b49;
+  --knob-face-b: #232423;
+  --bg: var(--enamel);
+  --font-text: 'Red Hat Text', system-ui, sans-serif;
+  --font-display: 'Red Hat Display', 'Red Hat Text', system-ui, sans-serif;
+  --font-dot: 'Doto', 'Red Hat Display', monospace;
+  --font-engrave: 'Michroma', 'Red Hat Display', sans-serif;
+}
+
+html[data-look='instrument'][data-theme='dark'] {
+  color-scheme: dark;
+  --enamel: #262725;
+  --plate: #2f302e;
+  --hi: #3a3b39;
+  --ink: #ecedea;
+  --engrave: #a7aaa5; /* 7:1 on enamel */
+  --rule: #565854;
+  --keycap: #3a3b39;
+  --key-hover: #444543;
+  --keyside: #161716;
+  --track: #61635f;
+  --signal-edge: #a8360c;
+  --oled-bezel: #0d0d0d;
 }
 
 * {
