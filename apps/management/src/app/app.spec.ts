@@ -1,13 +1,54 @@
 import { TestBed } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
 import { App } from './app';
+import { ClassicView } from './classic/classic';
+import { InstrumentView } from './instrument/instrument';
 
 describe('App', () => {
   beforeEach(async () => {
+    localStorage.clear(); // each test starts as a first visit in a fresh browser
     await TestBed.configureTestingModule({
-      imports: [App],
+      imports: [App, ClassicView, InstrumentView],
       providers: [provideHttpClient()],
     }).compileComponents();
+  });
+
+  it('opens in the instrument look with a one-time notice, and remembers a switch to classic', async () => {
+    // A page load: a fresh root injector, so LookService re-reads localStorage.
+    const load = async () => {
+      TestBed.resetTestingModule();
+      await TestBed.configureTestingModule({
+        imports: [App],
+        providers: [provideHttpClient()],
+      }).compileComponents();
+      const fixture = TestBed.createComponent(App);
+      await fixture.whenStable();
+      fixture.detectChanges();
+      return fixture.nativeElement as HTMLElement;
+    };
+    const press = (el: HTMLElement, name: string) =>
+      Array.from(el.querySelectorAll('button'))
+        .find((b) => b.textContent?.trim() === name)!
+        .click();
+    const look = (el: HTMLElement) =>
+      el.querySelector('app-classic')
+        ? 'classic'
+        : el.querySelector('app-instrument') && 'instrument';
+    const noticeShown = (el: HTMLElement) => el.querySelector('app-look-notice') !== null;
+
+    // "Keep the new look" closes the notice for good.
+    let el = await load();
+    expect([look(el), noticeShown(el)]).toEqual(['instrument', true]);
+    press(el, 'Keep the new look');
+    el = await load();
+    expect([look(el), noticeShown(el)]).toEqual(['instrument', false]);
+
+    // "Switch to classic" swaps the look, and the choice survives a reload.
+    localStorage.clear();
+    el = await load();
+    press(el, 'Switch to classic');
+    el = await load();
+    expect([look(el), noticeShown(el)]).toEqual(['classic', false]);
   });
 
   it('starts a session only once the current terms are accepted, remembered per browser', async () => {
@@ -43,7 +84,7 @@ describe('App', () => {
   });
 
   it('reflects the compact toggle onto the shell class', async () => {
-    const fixture = TestBed.createComponent(App);
+    const fixture = TestBed.createComponent(ClassicView);
     await fixture.whenStable();
     const shell = (fixture.nativeElement as HTMLElement).querySelector('.shell')!;
     expect(shell.classList.contains('compact')).toBe(false);
@@ -77,7 +118,7 @@ describe('App', () => {
   });
 
   it('classifies flicker risk by frequency band', () => {
-    const fixture = TestBed.createComponent(App);
+    const fixture = TestBed.createComponent(InstrumentView);
     const app = fixture.componentInstance as unknown as {
       onFlicker(v: string): void;
       flickerRisk(): 'none' | 'caution' | 'high';
@@ -91,7 +132,7 @@ describe('App', () => {
   });
 
   it('toggles eye-grid cells as a bitmask, independently per eye in manual mode', () => {
-    const fixture = TestBed.createComponent(App);
+    const fixture = TestBed.createComponent(InstrumentView);
     const app = fixture.componentInstance as unknown as {
       setMode(m: string): void;
       toggleCell(eye: 'left' | 'right', i: number): void;
@@ -112,7 +153,7 @@ describe('App', () => {
   });
 
   it('mirrors eye-grid toggles to both eyes in paired mode', () => {
-    const fixture = TestBed.createComponent(App);
+    const fixture = TestBed.createComponent(InstrumentView);
     const app = fixture.componentInstance as unknown as {
       setMode(m: string): void;
       toggleCell(eye: 'left' | 'right', i: number): void;
@@ -125,7 +166,7 @@ describe('App', () => {
   });
 
   it('moves locked channels together, including on a ±1 fine-step', () => {
-    const fixture = TestBed.createComponent(App);
+    const fixture = TestBed.createComponent(InstrumentView);
     const app = fixture.componentInstance as unknown as {
       setPreset(rgb: { r: number; g: number; b: number }): void;
       setLock(l: string): void;
@@ -145,7 +186,7 @@ describe('App', () => {
   });
 
   it('stashes and recalls colors in round-robin memory slots', () => {
-    const fixture = TestBed.createComponent(App);
+    const fixture = TestBed.createComponent(InstrumentView);
     const app = fixture.componentInstance as unknown as {
       setPreset(rgb: { r: number; g: number; b: number }): void;
       saveColor(): void;
@@ -175,7 +216,7 @@ describe('App', () => {
   });
 
   it('converts a picked wavelength to Bruton/Noah RGB, with falloff at the visible edges', () => {
-    const fixture = TestBed.createComponent(App);
+    const fixture = TestBed.createComponent(InstrumentView);
     const app = fixture.componentInstance as unknown as {
       onWavelength(v: string): void;
       control: { state(): { source: string; color: { r: number; g: number; b: number } } };
@@ -196,7 +237,7 @@ describe('App', () => {
   });
 
   it('drives the KITT sweep and stops it without losing axis/range', () => {
-    const fixture = TestBed.createComponent(App);
+    const fixture = TestBed.createComponent(InstrumentView);
     const app = fixture.componentInstance as unknown as {
       onSweepHz(v: string): void;
       setSweepAxis(a: 'x' | 'y'): void;

@@ -10,6 +10,14 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html). The versi
 
 ### Added
 
+- A new look for the controller, now the default: a light instrument panel with a spectrum ruler
+  you drag to set the wavelength, a binocular preview of what the client shows, keys for the color
+  presets with each name printed above, and small dot-matrix readouts. It has light and dark
+  themes.
+- **Look** in the controller's top bar switches between the new **Instrument** look and the
+  **Classic** one. The first visit after the change shows a notice that explains how to switch
+  back.
+
 - Terms of use on the controller: the operator ticks "I have read and agree" before **Start
   session**. Acceptance is remembered per browser until the terms change.
 - Anonymous usage counts with [GoatCounter](https://www.goatcounter.com), without cookies: page

@@ -54,6 +54,38 @@ sizes, the preview height) stay literal — those are _sizing_, not layout rhyth
 `--text-2xs` 0.7 · `--text-xs` 0.78 · `--text-sm` 0.85 · `--text-base` 1 ·
 `--text-lg` 1.4 · `--text-xl` 2.4
 
+## Looks
+
+The controller has two **looks** ([ADR 0012](adr/0012-instrument-look.md)),
+picked per browser under **Look** in the masthead and reflected onto
+`<html data-look>` by `LookService`:
+
+- **Instrument** (default) — its tokens are scoped to
+  `html[data-look='instrument']` in `styles.scss`, with a dark override under
+  `[data-theme='dark']`. Shared primitives (`.key`, `.seg`, `.oled`,
+  `.dotnum`, `.engr`, `.part`, `.hint`, `.pip`, `.vern`) live in
+  `src/styles/_instrument.scss`, scoped with `:where()` so component styles can
+  refine them. Fonts are self-hosted via `@fontsource` (Red Hat Text/Display,
+  Doto for dot-matrix numerals, Michroma for the wordmark), listed in
+  `angular.json`.
+- **Classic** — the original look; uses the tokens tabled above.
+
+| Instrument token                                                | Role                                                       |
+| --------------------------------------------------------------- | ---------------------------------------------------------- |
+| `--enamel`, `--plate`, `--hi`                                   | Page panel, raised plates, groove highlight                |
+| `--ink`, `--engrave`, `--rule`                                  | Text and pressed keys, secondary text, grooves/graduations |
+| `--keycap`, `--key-hover`, `--keyside`                          | Key faces and edges                                        |
+| `--track`                                                       | Slider track                                               |
+| `--signal`, `--signal-edge`, `--signal-hover`                   | The one accent: Save, the ruler's index tab, focus         |
+| `--on-signal`                                                   | Text on `--signal` (dark in both themes)                   |
+| `--oled`, `--oled-text`, `--oled-dim`, `--oled-bezel`           | Black dot-matrix display windows                           |
+| `--knurl-a/b`, `--knob-face-a/b`                                | Rotary knob grip and face                                  |
+| `--font-text`, `--font-display`, `--font-dot`, `--font-engrave` | Typefaces                                                  |
+
+Rules of the instrument look: chrome is neutral and the only other hue is the
+stimulus; state reads by fill, depth, hatching and words, never hue alone; the
+dot-matrix face is for numerals only, never the session code (its M reads as H).
+
 ## Enforcement
 
 A stylelint rule (`scale-unlimited/declaration-strict-value`) flags raw values

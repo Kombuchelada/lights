@@ -36,10 +36,12 @@ test('controller drives the client light through the server, and sees it rendere
   await controller.goto(controllerUrl);
   await controller.getByLabel('I have read and agree to the terms of use.').check();
   await controller.getByRole('button', { name: 'Start session' }).click();
-  // The session badge reads "Client Waiting <code>".
-  const badge = controller.getByTitle('Session details');
-  await expect(badge).toHaveText(/\b[A-Z0-9]{6}$/);
-  const code = (await badge.textContent())!.trim().slice(-6);
+  // The session plate shows the code people type on the client.
+  const codeText = controller
+    .getByRole('region', { name: 'Session' })
+    .getByText(/^Session code [A-Z0-9]{6}$/);
+  await expect(codeText).toBeVisible();
+  const code = (await codeText.textContent())!.trim().slice(-6);
 
   const client = await (await browser.newContext()).newPage();
   await client.goto(`${clientUrl}/?code=${code}`);
@@ -56,6 +58,5 @@ test('controller drives the client light through the server, and sees it rendere
   expect(await pixelAt(client, 0.5, 0.5)).toEqual([0, 0, 0]);
 
   // The client's ack of the latest frame comes back as the rendered confirmation.
-  await controller.getByTitle('Session details').click();
-  await expect(controller.getByText('✓ Rendered on client')).toBeVisible();
+  await expect(controller.getByText('Rendered on client')).toBeVisible();
 });
