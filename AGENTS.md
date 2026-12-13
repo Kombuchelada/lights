@@ -124,8 +124,8 @@ docker run --rm -v "$PWD:/repo" -w /repo rhysd/actionlint:1.7.12 -color   # work
 
 ## Status
 
-- **Current suites (2026-12-08):** server 38/38
-  (`dotnet test server/Lumessa.sln`), management 16/16 (`npm test -- --watch=false`),
+- **Current suites (2026-12-13):** server 39/39
+  (`dotnet test server/Lumessa.sln`), management 17/17 (`npm test -- --watch=false`),
   client 20/20 (`npm test`), e2e 1/1. The per-phase counts below are
   what each phase verified at the time; the test audit
   ([PR #22](https://github.com/Kombuchelada/lights/pull/22)) and the Auth0
@@ -169,6 +169,10 @@ docker run --rm -v "$PWD:/repo" -w /repo rhysd/actionlint:1.7.12 -color   # work
   pure function of state + clock) and `ClientSession`, one Playwright smoke in its
   own CI job. Suites and commands: README › Tests. Verified: server 38/38,
   management 15/15, client 21/21, e2e 1/1, all builds clean.
+- ✅ **Instrument look ([PR #52](https://github.com/Kombuchelada/lights/pull/52)):** the
+  controller defaults to the instrument look; Classic stays selectable under **Look**, and a
+  one-time notice says how to switch back ([ADR 0012](docs/adr/0012-instrument-look.md)).
+  Live 2026-12-13.
 - **No accounts/auth (Auth0 removed):** anyone can start a session; the 6-char code
   admits the client only — the controller joins with `JoinAsController(code,
 controllerToken)`, the token returned by `POST /api/sessions` (kept in the
