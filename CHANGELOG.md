@@ -10,6 +10,8 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html). The versi
 
 ### Added
 
+- The site footer links Ko-fi, to support the project, and [kombuchelada.github.io](https://kombuchelada.github.io)
+  for help and my other projects. The README has a matching Support section.
 - A new look for the controller, now the default: a light instrument panel with a spectrum ruler
   you drag to set the wavelength, a binocular preview of what the client shows, keys for the color
   presets with each name printed above, and small dot-matrix readouts. It has light and dark
