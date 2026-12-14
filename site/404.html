@@ -7,15 +7,19 @@
   <meta name="robots" content="noindex">
   <meta name="color-scheme" content="light dark">
   <link rel="icon" href="{{root}}assets/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="{{root}}assets/site.css">
+  <link rel="preload" href="{{root}}kit/fonts/archivo-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="{{root}}kit/kombuchelada.css">
+  <link rel="stylesheet" href="{{root}}site.css">
 </head>
 <body>
   <!-- include:header -->
 
-  <main id="main" class="wrap section not-found">
-    <h1>Page not found</h1>
-    <p>That page doesn't exist. It may have moved.</p>
-    <p><a class="button button--primary" href="{{root}}">Go to the Lumessa home page</a></p>
+  <main id="main" class="k-wrap">
+    <div class="k-prose">
+      <h1>Page not found</h1>
+      <p>That page doesn't exist. It may have moved.</p>
+      <div class="k-actions"><a class="k-btn k-primary" href="{{root}}">Go to the Lumessa home page</a></div>
+    </div>
   </main>
 
   <!-- include:footer -->

@@ -10,3 +10,5 @@ package-lock.json
 # trailing slashes Prettier adds to void elements; keep it hand-formatted.
 site/**/*.html
 docs/images/social-preview.html
+# The shared Kombuchelada kit, copied by its own sync script: kept byte-identical to the source.
+site/kit/
