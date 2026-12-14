@@ -237,6 +237,14 @@ from the history, including tests that covered code production never ran.
 
 Report vulnerabilities privately; see [`SECURITY.md`](SECURITY.md).
 
+## Support
+
+- **Questions and ideas:** ask in [Discussions](https://github.com/Kombuchelada/kombuchelada.github.io/discussions), one forum for all my projects.
+- **Bugs:** [open an issue](https://github.com/Kombuchelada/lights/issues/new/choose).
+- **No GitHub account:** [other ways to reach me](https://kombuchelada.github.io/#help).
+
+If Lumessa is useful to you, you can [support my work on Ko-fi](https://ko-fi.com/captain_dan).
+
 ## License
 
 Copyright © 2026 Daniel Lynch. All rights reserved. The source is public for
