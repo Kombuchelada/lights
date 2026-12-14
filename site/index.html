@@ -9,10 +9,12 @@
   <!-- Google Search Console ownership; must stay for the verification to hold. -->
   <meta name="google-site-verification" content="_PmmNc41ARcmGVZH0aWEA60qBJsb4xdjv81ldxf_urc">
   <meta name="color-scheme" content="light dark">
-  <meta name="theme-color" content="#f6f7f9" media="(prefers-color-scheme: light)">
-  <meta name="theme-color" content="#0b0d10" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#e7eaee" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#131619" media="(prefers-color-scheme: dark)">
   <link rel="icon" href="{{root}}assets/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="{{root}}assets/site.css">
+  <link rel="preload" href="{{root}}kit/fonts/archivo-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="{{root}}kit/kombuchelada.css">
+  <link rel="stylesheet" href="{{root}}site.css">
 
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Lumessa">
@@ -62,37 +64,47 @@
 <body>
   <!-- include:header -->
 
-  <main id="main">
-    <section class="hero">
-      <div class="wrap hero__inner">
-        <div class="hero__copy">
-          <p class="eyebrow">Realtime light stimulus controller</p>
-          <h1>Drive a light on a phone in a headset, live from your browser.</h1>
-          <p class="lead">
-            Lumessa is a web app with two sides. The <strong>controller</strong> runs in
-            any browser and sets the light. The <strong>client</strong> runs on a phone
-            in a Cardboard-style VR headset and renders it. Every change reaches the
-            headset in realtime, and the controller confirms when it has rendered.
-          </p>
-          <div class="actions">
-            <a class="button button--primary" href="https://app.lumessa.xyz">Open the controller</a>
-            <a class="button" href="https://join.lumessa.xyz">Join as a client</a>
-            <a class="button button--quiet" href="https://github.com/Kombuchelada/lights">View the source</a>
-          </div>
+  <main id="main" class="k-wrap">
+    <section class="k-hero" aria-labelledby="hero-title">
+      <div>
+        <p class="l-eyebrow">Realtime light stimulus controller</p>
+        <h1 id="hero-title">Drive a light on a phone in a headset, live from your browser.</h1>
+        <p class="k-lede">
+          Lumessa is a web app with two sides. The <strong>controller</strong> runs in
+          any browser and sets the light. The <strong>client</strong> runs on a phone
+          in a Cardboard-style VR headset and renders it. Every change reaches the
+          headset in realtime, and the controller confirms when it has rendered.
+        </p>
+        <div class="k-actions">
+          <a class="k-btn k-primary" href="https://app.lumessa.xyz">Open the controller</a>
+          <a class="k-btn" href="https://join.lumessa.xyz">Join as a client</a>
+          <a class="k-btn" href="https://github.com/Kombuchelada/lights">View the source</a>
         </div>
-        <div class="headset" aria-hidden="true">
-          <div class="headset__pane"><span class="headset__dot"></span></div>
-          <div class="headset__pane"><span class="headset__dot headset__dot--right"></span></div>
-        </div>
+        <p class="k-fine">
+          Lumessa is not a medical device. It can flash the screen; see the
+          <a href="#warning">photosensitivity warning</a>.
+        </p>
       </div>
+      <aside class="k-plate" aria-label="Lumessa at a glance">
+        <i class="k-rivet tl"></i><i class="k-rivet tr"></i><i class="k-rivet bl"></i><i class="k-rivet br"></i>
+        <div class="k-plate-head"><img src="{{root}}assets/favicon.svg" alt="" width="52" height="52"><div><div class="k-n">Lumessa</div><div class="k-by">Made by Kombuchelada</div></div></div>
+        <dl class="k-specs">
+          <div><dt>Controller</dt><dd>Any modern web browser</dd></div>
+          <div><dt>Client</dt><dd>A phone in a Cardboard-style headset, as an installable PWA</dd></div>
+          <div><dt>Pairing</dt><dd>6-character code, QR scan, or link; no account</dd></div>
+          <div><dt>Color</dt><dd>Wavelength (380 to 780 nm) or RGB</dd></div>
+          <div><dt>Price</dt><dd>Free</dd></div>
+          <div><dt>Source</dt><dd>Public for reference; all rights reserved</dd></div>
+        </dl>
+      </aside>
     </section>
 
-    <section id="demo" class="wrap section" aria-labelledby="demo-title">
+    <section id="demo" class="k-sec" aria-labelledby="demo-title">
       <h2 id="demo-title">See it run</h2>
-      <figure class="demo">
+      <figure class="k-visual k-tight">
         <!-- No autoplay attribute: the script below starts the (muted) video only when
              the visitor hasn't asked for reduced motion. Without JS it waits for Play. -->
-        <video class="demo__video" controls muted loop playsinline preload="metadata"
+        <video class="l-demo" controls muted loop playsinline preload="metadata"
                width="1280" height="720" poster="{{root}}media/demo-poster.png"
                aria-describedby="demo-caption">
           <source src="{{root}}media/demo.mp4" type="video/mp4">
@@ -114,7 +126,7 @@
       </figure>
       <script>
         (function () {
-          var video = document.querySelector('.demo__video');
+          var video = document.querySelector('.l-demo');
           if (!video || !window.matchMedia) return;
           var calm = window.matchMedia('(prefers-reduced-motion: reduce)');
           function sync() {
@@ -132,9 +144,9 @@
       </script>
     </section>
 
-    <section class="wrap" aria-labelledby="warning-title">
-      <div class="callout" role="note">
-        <h2 id="warning-title" class="callout__title">Photosensitivity warning</h2>
+    <section id="warning" class="k-sec" aria-labelledby="warning-title">
+      <div class="l-warn" role="note">
+        <h2 id="warning-title">Photosensitivity warning</h2>
         <p>
           Lumessa can flash the screen. Flashing light can trigger seizures in people
           with photosensitive epilepsy. Flicker and background alternation are clamped,
@@ -144,10 +156,10 @@
       </div>
     </section>
 
-    <section id="features" class="wrap section" aria-labelledby="features-title">
+    <section id="features" class="k-sec" aria-labelledby="features-title">
       <h2 id="features-title">What it does</h2>
-      <div class="cards">
-        <article class="card">
+      <div class="k-cells" style="--cols: 3; --cols-m: 1">
+        <article>
           <h3>Realtime, with delivery confirmation</h3>
           <p>
             The controller sends the stimulus as declarative state over SignalR
@@ -155,7 +167,7 @@
             shows that it rendered and the round-trip time in milliseconds.
           </p>
         </article>
-        <article class="card">
+        <article>
           <h3>Stereoscopic light stimulus</h3>
           <p>
             A dual-pane renderer gives each eye its own view. Target dots on a per-eye
@@ -163,7 +175,7 @@
             each eye's rotation, the aperture, and the eye distance.
           </p>
         </article>
-        <article class="card">
+        <article>
           <h3>Color by wavelength (nm) or RGB</h3>
           <p>
             Pick a visible wavelength from 380 to 780 nm and the browser converts it to
@@ -171,14 +183,14 @@
             channel lock, 14 presets, and four in-session memory slots.
           </p>
         </article>
-        <article class="card">
+        <article>
           <h3>Brightness, size, and position</h3>
           <p>
             Geometry is normalized, so the same state renders the same way on any
             screen. The client paints pure black around the light.
           </p>
         </article>
-        <article class="card">
+        <article>
           <h3>Flicker, alternation, and sweep</h3>
           <p>
             Flicker, an alternating background, and a sweep that moves the light along
@@ -186,7 +198,7 @@
             the network.
           </p>
         </article>
-        <article class="card">
+        <article>
           <h3>Pairing with no account</h3>
           <p>
             Start a session and join it from the headset phone with a 6-character code,
@@ -197,56 +209,60 @@
       </div>
     </section>
 
-    <section class="wrap section" aria-labelledby="how-title">
-      <h2 id="how-title">How it works</h2>
-      <ol class="steps">
-        <li>
-          <strong>Start a session</strong> in the
-          <a href="https://app.lumessa.xyz">controller</a>. You get a code and a QR code.
-        </li>
-        <li>
-          <strong>Join from the headset phone</strong> at
-          <a href="https://join.lumessa.xyz">join.lumessa.xyz</a>, then put the phone in the
-          headset.
-        </li>
-        <li>
-          <strong>Drive the light.</strong> An ASP.NET Core server relays each state to the
-          client and keeps the last one so a client that rejoins picks up where it was.
-        </li>
-      </ol>
-    </section>
+    <div class="k-split l-pair">
+      <section class="k-sec" aria-labelledby="how-title">
+        <h2 id="how-title">How it works</h2>
+        <ol>
+          <li>
+            <strong>Start a session</strong> in the
+            <a href="https://app.lumessa.xyz">controller</a>. You get a code and a QR code.
+          </li>
+          <li>
+            <strong>Join from the headset phone</strong> at
+            <a href="https://join.lumessa.xyz">join.lumessa.xyz</a>, then put the phone in the
+            headset.
+          </li>
+          <li>
+            <strong>Drive the light.</strong> An ASP.NET Core server relays each state to the
+            client and keeps the last one so a client that rejoins picks up where it was.
+          </li>
+        </ol>
+      </section>
 
-    <section class="wrap section" aria-labelledby="safety-title">
-      <h2 id="safety-title">Safety gating</h2>
-      <ul class="checklist">
-        <li>The server is authoritative: it validates and clamps every state before relaying it.</li>
-        <li>Flicker and background alternation never render until the person at the client consents.</li>
-        <li>The controller flags rates in the high-risk 15–25 Hz band.</li>
-        <li>Safety warnings stay visible in every view of the controller.</li>
-      </ul>
-    </section>
+      <section class="k-sec" aria-labelledby="safety-title">
+        <h2 id="safety-title">Safety gating</h2>
+        <ul>
+          <li>The server is authoritative: it validates and clamps every state before relaying it.</li>
+          <li>Flicker and background alternation never render until the person at the client consents.</li>
+          <li>The controller flags rates in the high-risk 15–25 Hz band.</li>
+          <li>Safety warnings stay visible in every view of the controller.</li>
+        </ul>
+      </section>
+    </div>
 
-    <section id="blog" class="wrap section" aria-labelledby="blog-title">
+    <section id="blog" class="k-sec" aria-labelledby="blog-title">
       <h2 id="blog-title">From the blog</h2>
-      <article class="card post-card">
-        <h3><a href="{{root}}posts/auditing-ai-written-tests/">Seven passing tests for code that never ran</a></h3>
-        <p class="post-meta"><time datetime="2026-12-07">December 7, 2026</time></p>
-        <p>
-          Lumessa is built by AI agents I direct. A test audit found that the tests for
-          its wavelength-to-color conversion covered a C# copy nothing called, while the
-          TypeScript copy that runs had none. What the agent found, and what changed.
-        </p>
-      </article>
+      <div class="k-cells l-post" style="--cols: 1; --cols-m: 1">
+        <article>
+          <h3><a href="{{root}}posts/auditing-ai-written-tests/">Seven passing tests for code that never ran</a></h3>
+          <p class="l-meta"><time datetime="2026-12-07">December 7, 2026</time></p>
+          <p>
+            Lumessa is built by AI agents I direct. A test audit found that the tests for
+            its wavelength-to-color conversion covered a C# copy nothing called, while the
+            TypeScript copy that runs had none. What the agent found, and what changed.
+          </p>
+        </article>
+      </div>
     </section>
 
-    <section id="docs" class="wrap section" aria-labelledby="docs-title">
+    <section id="docs" class="k-sec" aria-labelledby="docs-title">
       <h2 id="docs-title">Docs and source</h2>
       <p>
         Lumessa is built with .NET 10 and SignalR on the server, Angular 21 for the
         controller, and vanilla TypeScript with Vite for the client. The source is public
         on GitHub.
       </p>
-      <ul class="link-list">
+      <ul>
         <li><a href="https://github.com/Kombuchelada/lights/blob/main/docs/architecture.md">Architecture</a>: components, pairing, and session lifecycle</li>
         <li><a href="https://github.com/Kombuchelada/lights/blob/main/docs/protocol.md">Protocol</a>: hub methods, the light state, limits, and versioning</li>
         <li><a href="https://github.com/Kombuchelada/lights/blob/main/docs/roadmap.md">Roadmap</a>: what's built and what's next</li>

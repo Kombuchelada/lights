@@ -1,0 +1,78 @@
+/* Lumessa site: what the shared Kombuchelada kit (kit/kombuchelada.css) doesn't cover.
+   Kit tokens only, so light and dark both follow the kit. Never edit kit/: it's a copy. */
+
+:root {
+  /* The glow in the Lumessa icon. The kit paints it on the rating plate's top band only. */
+  --accent: #3b82f6;
+}
+
+/* A short label above the hero headline. */
+.l-eyebrow {
+  margin: 0 0 0.6rem;
+  color: var(--graphite);
+  font-size: 0.88rem;
+  font-weight: 650;
+  font-stretch: 87%;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+/* The photosensitivity warning: a heavy ink frame and a thick left rule, not a color. */
+.l-warn {
+  max-width: 52rem;
+  padding: 1.1rem 1.5rem 1.2rem;
+  background: var(--plate);
+  border: 2px solid var(--plate-edge);
+  border-left-width: 8px;
+  border-radius: 6px;
+}
+
+.l-warn h2 {
+  margin: 0 0 0.4rem;
+  font-size: 1.2rem;
+}
+
+.l-warn p {
+  margin: 0;
+  color: var(--text-2);
+}
+
+/* The demo recording: 16:9, black like the client it shows. Its section already
+   spaces it from the next one, so the visual's own bottom margin goes. */
+.k-sec > .k-visual {
+  margin-bottom: 0;
+}
+
+.l-demo {
+  aspect-ratio: 16 / 9;
+  background: #000;
+}
+
+/* How it works / Safety gating side by side: the lists keep the section's body style. */
+.l-pair > .k-sec > ol,
+.l-pair > .k-sec > ul {
+  padding-left: 1.25rem;
+}
+
+/* The blog teaser: one cell, at reading width. */
+.l-post {
+  max-width: 52rem;
+}
+
+.l-post h3 a {
+  text-decoration-thickness: 2px;
+}
+
+.k-cells .l-meta {
+  margin-bottom: 0.5rem;
+  font-size: 0.88rem;
+}
+
+/* Figures inside long-form posts (the before/after table). */
+.k-prose figure {
+  margin: 1.5rem 0;
+}
+
+.k-prose figure table {
+  margin-bottom: 0;
+}

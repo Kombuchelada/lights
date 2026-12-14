@@ -32,6 +32,11 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html). The versi
 
 ### Changed
 
+- The project site uses the shared Kombuchelada design, like the other Kombuchelada sites: a
+  family bar at the top, a plate in the opening section listing what Lumessa runs on, how the
+  client pairs and what it costs, and the same footer, now with links to ask a question and report
+  a bug. Every page, section and link it had is still there. The controller and client are
+  unchanged.
 - Docs and the controller describe the person at the controller as the **operator**, not a
   clinician: Lumessa is a general-purpose tool and makes no clinical claims.
 

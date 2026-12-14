@@ -8,10 +8,12 @@
   <link rel="canonical" href="https://kombuchelada.github.io/lights/posts/auditing-ai-written-tests/">
   <meta name="author" content="Daniel Lynch">
   <meta name="color-scheme" content="light dark">
-  <meta name="theme-color" content="#f6f7f9" media="(prefers-color-scheme: light)">
-  <meta name="theme-color" content="#0b0d10" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#e7eaee" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#131619" media="(prefers-color-scheme: dark)">
   <link rel="icon" href="{{root}}assets/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="{{root}}assets/site.css">
+  <link rel="preload" href="{{root}}kit/fonts/archivo-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="{{root}}kit/kombuchelada.css">
+  <link rel="stylesheet" href="{{root}}site.css">
 
   <meta property="og:type" content="article">
   <meta property="og:site_name" content="Lumessa">
@@ -70,11 +72,11 @@
 <body>
   <!-- include:header -->
 
-  <main id="main" class="wrap section">
-    <article class="prose">
+  <main id="main" class="k-wrap">
+    <article class="k-prose">
       <header>
         <h1>Seven passing tests for code that never ran</h1>
-        <p class="post-meta">
+        <p class="k-meta">
           By Daniel Lynch (<a href="https://github.com/Kombuchelada">Kombuchelada</a>) ·
           <time datetime="2026-12-07">December 7, 2026</time>
         </p>
@@ -197,7 +199,7 @@
             <tr><th scope="row">Test code</th><td colspan="2">32 lines added, 94 removed</td></tr>
           </tbody>
         </table>
-        <figcaption>
+        <figcaption class="k-caption">
           From <a href="https://github.com/Kombuchelada/lights/pull/22">pull request #22</a>
           (commit <code>1f37a2c</code>). Fewer tests, and each one now fails when the code
           it covers breaks.
